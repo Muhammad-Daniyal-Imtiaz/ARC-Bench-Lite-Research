@@ -1,0 +1,16 @@
+{
+  "name": "arc-bench",
+  "private": true,
+  "scripts": {
+    "setup": "playwright install chromium",
+    "test": "node run-tests.cjs",
+    "report": "playwright show-report",
+    "check:bench": "node scripts/check-bench.cjs",
+    "check:requirements": "python scripts/audit-requirements.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "@types/node": "^24.19.2",
+    "typescript": "^5.9.3"
+  }
+}

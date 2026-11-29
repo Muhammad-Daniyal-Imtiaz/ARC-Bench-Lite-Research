@@ -1,0 +1,326 @@
+id: ROOT
+name: Keep personal note management
+description:
+  text: A simplified personal note workspace for creating, editing, finding and deleting notes, undoing deletion
+    and emptying Trash. Notes persist after reload. The interface uses en-US and requires no authentication. Pinned-on-creation
+    notes and the single built-in Reminders label support grouping and search. Examples are runtime inputs. Archiving,
+    custom-label management, note colors, layout switching, settings and scheduled reminders are outside scope.
+    Shared screenshots may show excluded features.
+scenarios: []
+children:
+- id: REQ-1
+  name: Workspace navigation
+  description:
+    text: 'Entry workspace and sidebar navigation.
+
+
+      The personal workspace requires no authentication or reminder scheduler. Sidebar navigation actions expose
+      current state when selected.'
+  scenarios: []
+  children:
+  - id: REQ-1.1
+    name: Open and navigate the personal workspace
+    description:
+      text: The personal workspace opens with Sidebar expanded and Notes selected. Sidebar provides Notes, Reminders
+        and Trash with identifiable icons. Search and Take a note are available. Toggle sidebar collapses text to
+        icons and expands it again, preserving accessible action names and an identifiable expanded state. Reminders
+        is the single built-in label, not a scheduler. Navigation highlights its selected destination. Archived,
+        Edit Labels, settings and layout-switch controls are not required.
+      image:
+      - id: IMG-HOME-PAGE
+        reference: reference/home_page.png
+        page: notes
+      - id: IMG-SIDEBAR
+        reference: reference/sidebar.png
+        page: notes
+      - id: IMG-SIDEBAR-COLLAPSED
+        reference: reference/sidebar_collapsed.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-1.1-01
+      name: Open the workspace
+      steps:
+      - id: STEP-REQ-1.1-01-01
+        Given: A fresh browser opens the personal workspace without authentication; default label exists, the default
+          layout is grid, and the sidebar starts expanded with Notes selected.
+        When: Open the application entry and inspect Sidebar, its Notes, Reminders and Trash actions, Search, and
+          Take a note.
+        Then: Sidebar is expanded with Notes selected. Notes, Reminders and Trash actions, Search and Take a note
+          are visible.
+        references:
+        - \ref[image](IMG-HOME-PAGE)
+        - \ref[image](IMG-SIDEBAR)
+        - \ref[image](IMG-SIDEBAR-COLLAPSED)
+    - id: SCN-REQ-1.1-02
+      name: Collapse and expand the sidebar
+      steps:
+      - id: STEP-REQ-1.1-02-01
+        Given: The entry workspace is open with the sidebar expanded and Notes selected.
+        When: Use Toggle sidebar, inspect sidebar text and accessible actions, then use the same control again.
+        Then: After collapse the visible Notes text is hidden while Notes, Reminders and Trash remain accessible
+          as icon actions. After expansion the Notes text is visible again. The toggle identifies its expanded/collapsed
+          state.
+        references:
+        - \ref[image](IMG-HOME-PAGE)
+        - \ref[image](IMG-SIDEBAR)
+        - \ref[image](IMG-SIDEBAR-COLLAPSED)
+    children: []
+- id: REQ-2
+  name: Manage the note lifecycle
+  description:
+    text: Users create and mutate notes through the UI. Actions are scoped to a note identified by its visible title,
+      and remain keyboard-accessible when revealed on hover. Creation, content changes, pinned-on-creation state,
+      the built-in Reminders assignment and deleted state persist after reload. Delete and Undo produce notifications.
+      No archive workflow or pre-existing notes are required.
+  scenarios: []
+  children:
+  - id: REQ-2.1
+    name: List pinned and regular notes separately
+    description:
+      text: Active Notes separates pinned notes into Pinned notes and regular notes into Other notes. Each active
+        note appears exactly once, identified by its title and saved content. Pin note in the creation editor marks
+        the new note as pinned; closing saves its state, which survives reload. Trashed notes are excluded from
+        both collections. Changing pin state after creation is outside this simplified scope.
+      image:
+      - id: IMG-HOME-PAGE
+        reference: reference/home_page.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-2.1-01
+      name: Separate pinned and regular notes
+      steps:
+      - id: STEP-REQ-2.1-01-01
+        Given: Notes is open. Through Take a note, Title, Content and Close, create a Sprint goals note with Finish
+          the sprint and Pin note selected, and a regular Groceries note with Milk and bread.
+        When: Reload the page, then inspect Pinned notes and Other notes using each note title.
+        Then: Each collection exists once. Sprint goals appears exactly once only in Pinned notes and Groceries
+          exactly once only in Other notes; neither note is duplicated across sections and each remains visible
+          with its saved content.
+        references:
+        - \ref[image](IMG-HOME-PAGE)
+    children: []
+  - id: REQ-2.2
+    name: Create and autosave a personal note
+    description:
+      text: Take a note opens Note editor with Title and Content. Close autosaves exactly one active note, including
+        multiline content, without a separate Save action. The saved note survives reload. During creation, Pin
+        note optionally places it in Pinned notes; Change labels opens a chooser containing only the built-in Reminders
+        checkbox, so the note can receive that label. Closing saves the chosen label, which survives reload. Custom
+        labels, Background color and archive controls are not required. Empty-input rules are unspecified.
+      image:
+      - id: IMG-CREATE-NOTE-HOME-PAGE
+        reference: reference/create_note_home_page.png
+        page: notes
+      - id: IMG-CREATE-NOTE-FORM
+        reference: reference/create_note_form.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-2.2-01
+      name: Autosave on closing the editor
+      steps:
+      - id: STEP-REQ-2.2-01-01
+        Given: The personal Notes workspace is open and the New note title does not yet exist.
+        When: Click "Take a note"; in "Note editor", fill Title with the New note name and Content with First line
+          followed by a newline and Second line, then click Close without using any Save action.
+        Then: Note editor closes and exactly one visible note with that title displays the entered title and both
+          content lines.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-CREATE-NOTE-HOME-PAGE)
+        - \ref[image](IMG-CREATE-NOTE-FORM)
+    - id: SCN-REQ-2.2-02
+      name: Keep a created note after reload
+      steps:
+      - id: STEP-REQ-2.2-02-01
+        Given: Notes is open and no note uses the Persistent note title.
+        When: Open Note editor through Take a note, enter the Persistent note title and Saved personal content,
+          click Close, and reload the page.
+        Then: The editor closes on save; after reload exactly one visible note retains that title and Saved personal
+          content.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-CREATE-NOTE-HOME-PAGE)
+        - \ref[image](IMG-CREATE-NOTE-FORM)
+    children: []
+  - id: REQ-2.3
+    name: Edit and persist note content
+    description:
+      text: Opening a particular note opens Note editor with that note's existing title and content. Changing Content
+        and closing the editor saves the replacement content on the same note without changing its title or creating
+        a duplicate. The updated content remains visible after reload.
+      image:
+      - id: IMG-NOTE-EDITING
+        reference: reference/note_editing.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-2.3-01
+      name: Save an edited note
+      steps:
+      - id: STEP-REQ-2.3-01-01
+        Given: Notes contains a UI-created Project ideas note with Initial editable content, created through Take
+          a note, Title, Content and Close.
+        When: Open that note; verify Title and Content are prefilled, replace Content with Updated editable content,
+          click Close, and reload.
+        Then: The editor initially contains the saved title and content, then closes. After reload exactly one note
+          retains the original title and replacement content, with no Initial editable content in that note.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-NOTE-EDITING)
+    children: []
+  - id: REQ-2.4
+    name: Delete notes and recover through notification Undo
+    description:
+      text: Users reveal a note's actions by hovering if necessary, then click "More options" and choose "Delete
+        Note". Deletion immediately removes that note from active Notes, moves it to Trash without an additional
+        confirmation, and displays "Note deleted" with "Undo" and "Dismiss notification". Undo restores the same
+        title and content to active Notes, removes the note from Trash, and displays "Action undone". Dismiss notification
+        closes the notification without reversing deletion; the same deleted note and its content remain in Trash
+        after reload. Automatic notification dismissal and its timing are outside the acceptance scope.
+      image:
+      - id: IMG-NOTE-MORE-OPTIONS-DROPDOWN
+        reference: reference/note_more_options_dropdown.png
+        page: notes
+      - id: IMG-NOTE-DELETE-NOTIFICATION
+        reference: reference/note_delete_notification.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-2.4-01
+      name: Move a deleted note to Trash
+      steps:
+      - id: STEP-REQ-2.4-01-01
+        Given: Notes contains the UI-created Delete me 2.3.1 note with Deletion preserves this content.
+        When: Hover that note if necessary, click More options, choose Delete Note from the menu, then click Trash
+          in Sidebar.
+        Then: Deletion opens no confirmation dialog and removes the note from Notes immediately. Note deleted status
+          exposes Undo, and Trash contains exactly one note with the same title and content.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-NOTE-MORE-OPTIONS-DROPDOWN)
+        - \ref[image](IMG-NOTE-DELETE-NOTIFICATION)
+    - id: SCN-REQ-2.4-02
+      name: Undo deletion
+      steps:
+      - id: STEP-REQ-2.4-02-01
+        Given: Notes contains the UI-created Delete me 2.3.2 note with Undo restores this content.
+        When: Use More options and Delete Note, click Undo within Note deleted status, then open Trash.
+        Then: Action undone status appears and Notes again contains exactly one note with the same title and content.
+          The restored note is absent from Trash.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-NOTE-MORE-OPTIONS-DROPDOWN)
+        - \ref[image](IMG-NOTE-DELETE-NOTIFICATION)
+    - id: SCN-REQ-2.4-03
+      name: Dismiss deletion notifications
+      steps:
+      - id: STEP-REQ-2.4-03-01
+        Given: Notes contains the UI-created Manual dismissal note with Dismissal preserves deleted content.
+        When: Delete the note through its menu, click Dismiss notification in Note deleted status, then open Trash
+          and reload.
+        Then: The notification closes without Undo. The note stays absent from active Notes, while Trash retains
+          exactly one note with the same title and content before and after reload.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-NOTE-MORE-OPTIONS-DROPDOWN)
+        - \ref[image](IMG-NOTE-DELETE-NOTIFICATION)
+    children: []
+  - id: REQ-2.5
+    name: Inspect and empty Trash with persistent deleted notes
+    description:
+      text: Clicking "Trash" displays deleted notes in "Deleted notes", excluding active notes. Deleted notes retain
+        their titles and contents across navigation and reload until a user action restores or permanently removes
+        them. "Empty Trash" permanently removes all currently deleted notes while preserving active notes. If confirmation
+        is offered, it appears as "Empty Trash" with an "Empty Trash" confirmation action. Automatic age-based deletion
+        is outside the acceptance scope.
+      image:
+      - id: IMG-HOME-PAGE
+        reference: reference/home_page.png
+        page: notes
+      - id: IMG-TRASH-LIST
+        reference: reference/trash_list.png
+        page: trash
+    scenarios:
+    - id: SCN-REQ-2.5-01
+      name: Keep a deleted note in Trash after reload
+      steps:
+      - id: STEP-REQ-2.5-01-01
+        Given: Through Take a note, Title, Content and Close, create the Trash persistence note with Deleted content
+          survives reload, then delete it through its More options menu.
+        When: Open Trash in Sidebar, reload the page, then select Notes.
+        Then: Deleted notes contains exactly one note with the saved title and content after reload. The same deleted
+          note remains absent from active Notes.
+        references:
+        - \ref[requirement](REQ-2.4)
+        - \ref[image](IMG-HOME-PAGE)
+        - \ref[image](IMG-TRASH-LIST)
+    - id: SCN-REQ-2.5-02
+      name: Show deleted notes separately
+      steps:
+      - id: STEP-REQ-2.5-02-01
+        Given: Through normal note creation, create Delete me 2.3.3 with Recently deleted content and Movie list
+          with Active control content; delete only Delete me 2.3.3 through its menu.
+        When: Click Trash in Sidebar and inspect Deleted notes.
+        Then: The deleted note appears exactly once with its saved content; the active Movie list note is absent
+          from Trash.
+        references:
+        - \ref[requirement](REQ-2.4)
+        - \ref[image](IMG-HOME-PAGE)
+        - \ref[image](IMG-TRASH-LIST)
+    - id: SCN-REQ-2.5-03
+      name: Empty Trash without deleting active notes
+      steps:
+      - id: STEP-REQ-2.5-03-01
+        Given: Create Empty trash A with Discard A, Empty trash B with Discard B and Active control with Keep active
+          content. Delete A and B through UI and open Trash, confirming both deleted notes are present.
+        When: Click Empty Trash. If an Empty Trash dialog is offered, click its Empty Trash confirmation button.
+          Reload Trash, then click Notes.
+        Then: Deleted notes contains no notes before and after reload. Active control remains exactly once with
+          its content, while deleted A and B remain absent from Notes.
+        references:
+        - \ref[requirement](REQ-2.4)
+        - \ref[image](IMG-HOME-PAGE)
+        - \ref[image](IMG-TRASH-LIST)
+    children: []
+- id: REQ-4
+  name: Find personal notes
+  description:
+    text: Search results follow keyword and suggested-filter criteria.
+  scenarios: []
+  children:
+  - id: REQ-4.1
+    name: Search keywords and suggested filters
+    description:
+      text: Entering a keyword in "Search" filters active notes by case-insensitive title or content matches. Each
+        matching fragment is visibly distinguished from surrounding text within its note, and the highlighting covers
+        only the matching text. Searching st includes Study schedule by title and a separate note containing st
+        only in its content, while excluding notes with neither match. Focusing Search displays "Suggested filters";
+        choosing "Reminders" there filters active notes by the default label. Clearing Search and selecting Notes
+        restores the full active list.
+      image:
+      - id: IMG-SEARCH-SUGGESTED-FILTERS
+        reference: reference/search_suggested_filters.png
+        page: notes
+    scenarios:
+    - id: SCN-REQ-4.1-01
+      name: Search title and content with highlights
+      steps:
+      - id: STEP-REQ-4.1-01-01
+        Given: Through UI create Study schedule with Math on Monday, Reading plan with Read a story, and Ocean memo
+          with Calm blue waves.
+        When: Enter st in Search; inspect the highlighted text in each matching note. Clear Search and click Notes.
+        Then: Study schedule and Reading plan appear once while Ocean memo is hidden; each match has a visible highlight
+          on only the matching st, case-insensitively. Clearing restores all three notes with their contents.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-SEARCH-SUGGESTED-FILTERS)
+    - id: SCN-REQ-4.1-02
+      name: Choose a suggested label filter
+      steps:
+      - id: STEP-REQ-4.1-02-01
+        Given: Create Call dentist existing with Reminder content assigned Reminders and unlabeled Movie list with
+          Unlabeled content.
+        When: Reload, focus Search, click Reminders within Suggested filters, then clear Search and select Notes.
+        Then: Suggested filters is visible on focus; its Reminders choice includes only the reminder note. Clearing
+          restores both notes exactly once with their saved contents.
+        references:
+        - \ref[image](IMG-SEARCH-SUGGESTED-FILTERS)
+    children: []

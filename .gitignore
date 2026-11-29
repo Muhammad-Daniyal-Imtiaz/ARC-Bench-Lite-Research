@@ -1,0 +1,17 @@
+node_modules/
+.npm-cache/
+playwright-report/
+test-results/
+workspace/
+docker-output/
+.env
+.env.*
+project/
+
+# Local curation notes, audit history and generated reports
+/curation_tool/
+/README_curation.md
+/arc-bench/stackoverflow/tests/README.md
+/ref/
+__pycache__/
+*.pyc

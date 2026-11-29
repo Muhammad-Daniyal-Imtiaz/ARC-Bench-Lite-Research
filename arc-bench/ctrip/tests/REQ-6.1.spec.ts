@@ -1,0 +1,17 @@
+
+import { test, action, textVisible, openHome, openPersonal, ACCOUNTS } from "./helpers";
+
+
+test('REQ-6.1: Read personal information with masking', async ({ page }) => {
+  await openHome(page);
+  await openPersonal(page, 'user');
+  const profile = { nickname: 'Profile Reader', name: 'Li Ming', gender: 'Male', birthDate: '1990-01-01' };
+  const { mobile, email } = ACCOUNTS.user;
+  const maskedMobile = mobile.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+  const maskedEmail = email.replace(/^(.).*(@[^@]+)$/, '$1***$2');
+  await action(page, 'My information').click();
+  await page.reload();
+  for (const value of [maskedMobile, maskedEmail, ...Object.values(profile)]) {
+    await textVisible(page, value);
+  }
+});

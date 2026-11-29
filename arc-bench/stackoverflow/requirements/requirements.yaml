@@ -1,0 +1,707 @@
+id: ROOT
+name: Stack Overflow Lite question-and-answer community
+description:
+  text: 'A developer question-and-answer community for registering, signing in, discovering and searching questions,
+    publishing questions and answers, editing owned content, and accepting answers. Public reading requires no account.
+    Dates use UTC.
+
+
+    Accounts, questions, answers, revisions and acceptance state are established through the public UI and persist
+    across reload and independent browser sessions. A registered email is the account''s visible identity and post
+    attribution; no profile-editing step is required. Different accounts retain separate ownership. Only an author
+    can edit their content and only a question owner can accept an answer.
+
+
+    The read-only tag catalog includes python, javascript, node.js, http and retry. The Overflow Blog, Featured
+    on Meta and Hot Network Questions provide public links. These and default avatars may be supplied as initial
+    data; current-test accounts and posts are created through the UI.
+
+
+    Voting, comments, profile management, personal activity, reputation, badges, tag browsing and watching, saved
+    filters, feed ordering and content deletion are outside scope. Reference images guide the shared layout; controls
+    for excluded features shown in those images are not required.'
+scenarios: []
+children:
+- id: REQ-1
+  name: Discover the community
+  description:
+    text: Anonymous and authenticated visitors browse a public question feed, open questions and search. The banner
+      is above the feed, main navigation to its left and the three editorial/network widgets to its right at desktop
+      width. Navigation provides Home and Questions.
+    image:
+    - id: IMG-HOMEPAGE
+      reference: reference/homepage.jpeg
+      page: home
+  scenarios: []
+  children:
+  - id: REQ-1.1
+    name: Open the populated community
+    description:
+      text: Opening the application displays a Stack Overflow banner with Search, Log in and Sign up for anonymous
+        visitors, or the registered email for a signed-in account. Main navigation provides Home and Questions.
+        A container named "Question feed" appears on the homepage and Questions listing, including after login.
+        It offers Ask Question and summaries with the actual title, tags, answer count and view count. The Overflow
+        Blog, Featured on Meta and Hot Network Questions show public links. The desktop arrangement follows the
+        shared reference layout without requiring excluded controls.
+    scenarios:
+    - id: SCN-REQ-1.1-01
+      name: Show the anonymous homepage
+      steps:
+      - id: STEP-REQ-1.1-01-01
+        Given: Alice registers and publishes a question about safely retrying an idempotent HTTP request in Node.js
+          with the node.js, http and retry tags. A fresh anonymous browser opens the populated community, including
+          its tag catalog and linked editorial/network content.
+        When: Open the application entry and inspect banner, Search, Products, Log in, Sign up, Main navigation,
+          the question feed and its retry-question summary, then the three linked widgets.
+        Then: The banner shows Stack Overflow, Search, Log in and Sign up. Main navigation exposes Home and Questions;
+          Question feed exposes Ask Question. The published summary has its exact title, node.js/http/retry tags
+          and answer/view counts. The three editorial/network widgets contain public links. The banner is above
+          the summaries, navigation is to their left and widgets are to their right at desktop width.
+    children: []
+  - id: REQ-1.3
+    name: Read a public question anonymously
+    description:
+      text: An anonymous visitor can open a published question through the feed or search and read its title, rendered
+        body, tags and existing answers without a login form. The banner continues to offer Log in and Sign up.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-1.3-01
+      name: Read without an account
+      steps:
+      - id: STEP-REQ-1.3-01-01
+        Given: Alice registers and publishes a question about safely retrying an idempotent HTTP request in Node.js
+          with its body and node.js/http/retry tags. Bob registers and posts an answer under that question. A separate
+          visitor has no account session.
+        When: Open Questions, search the exact published title in banner Search, press Enter and select that title
+          from Search results.
+        Then: The public heading, question content body and node.js/http/retry tags are readable without a login
+          form; existing answers remain readable and the banner still offers Log in and Sign up.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+        - \ref[image](IMG-QUESTION-PAGE)
+    children: []
+- id: REQ-2
+  name: Account and public identity
+  description:
+    text: Users register and sign in using email and password. Log in and Sign up open their corresponding forms;
+      Sign in and Create account submit them. Errors remain inside the relevant form. The registered email identifies
+      the authenticated account and its posts. No profile, activity or historical badge data is required. Email
+      verification, recovery and social login are outside scope.
+    image:
+    - id: IMG-LOGIN
+      reference: reference/login.png
+      page: login
+  scenarios: []
+  children:
+  - id: REQ-2.1
+    name: Sign in with email and password
+    description:
+      text: Log in opens a form named Log in containing Email, masked Password, Show password, Sign up and Sign
+        in. Show password reveals the same value and becomes Hide password, which restores masking. Valid credentials
+        return to Question feed, show the registered email in the banner and retain the session after reload. Empty
+        credentials show Email cannot be empty and Password cannot be empty; malformed email shows The email is
+        not a valid email address; an unknown account shows No account found with this email; a wrong password shows
+        The email or password does not match any account. Rejections retain the form and anonymous state.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+    scenarios:
+    - id: SCN-REQ-2.1-01
+      name: Sign in and retain session
+      steps:
+      - id: STEP-REQ-2.1-01-01
+        Given: Alice registers through Sign up using an unused email and a valid password, then opens a fresh anonymous
+          browser.
+        When: Open Log in from the banner, enter the account Email and Password, submit Sign in, and reload the
+          returned homepage.
+        Then: Question feed appears and the banner displays the registered email after reload, with no Log in action.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-2.1-02
+      name: Reject empty credentials
+      steps:
+      - id: STEP-REQ-2.1-02-01
+        Given: The anonymous login form is open with Email and Password both empty.
+        When: Click Sign in inside that form without entering credentials.
+        Then: Email cannot be empty and Password cannot be empty are visible within the retained form; the banner
+          remains anonymous and no account account identity action appears.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-2.1-03
+      name: Reject malformed email
+      steps:
+      - id: STEP-REQ-2.1-03-01
+        Given: The anonymous login form is open.
+        When: Enter invalid-email-format in Email and Password123! in Password, then submit Sign in.
+        Then: The email is not a valid email address appears in the retained form; the browser remains anonymous
+          and no signed-in account identity action appears.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-2.1-04
+      name: Reject unknown account
+      steps:
+      - id: STEP-REQ-2.1-04-01
+        Given: An anonymous visitor opens Log in with an unused email address that has never been registered.
+        When: Enter that unused email and Password123!, then submit Sign in.
+        Then: No account found with this email appears in the retained form; the browser remains anonymous and no
+          signed-in account identity action appears.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-2.1-05
+      name: Reject wrong password
+      steps:
+      - id: STEP-REQ-2.1-05-01
+        Given: Alice registers an account with a valid password and then opens Log in in an anonymous browser.
+        When: Enter Alice’s registered email and a different, incorrect password, then submit Sign in.
+        Then: The email or password does not match any account appears in the retained form; the account account
+          identity action is absent.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-2.1-06
+      name: Toggle password visibility
+      steps:
+      - id: STEP-REQ-2.1-06-01
+        Given: The anonymous Log in form is open with Sign up available and Password initially masked.
+        When: Enter Password123!, click Show password, inspect the field, then click Hide password and inspect again.
+        Then: Password becomes readable and then masked without changing its value; Sign up remains available.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    children: []
+  - id: REQ-2.2
+    name: Create an account
+    description:
+      text: Clicking "Sign up" opens "Sign up" with Join Stack Overflow heading, "Email", "Password", password help,
+        consent text, a "Create account" submit action, and a Log in entry. Submitting a unique valid email and
+        password creates the account and signs it in automatically, exposing "<registered email>" as the account
+        identity action using the registered email. An existing email shows Email is already in use; a short password
+        shows visible requirements including a minimum of eight characters. Rejections retain the form without an
+        authenticated session.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+      - id: IMG-SIGN-UP
+        reference: reference/sign-up.png
+        page: signup
+    scenarios:
+    - id: SCN-REQ-2.2-01
+      name: Register and automatically sign in
+      steps:
+      - id: STEP-REQ-2.2-01-01
+        Given: An anonymous visitor chooses an unused valid email address and Password123!, which meets the password
+          rule.
+        When: Open Sign up, inspect Join Stack Overflow and terms/privacy text, fill Email and Password, then submit
+          Create account.
+        Then: The banner displays the exact registered email and Question feed appears, confirming creation and
+          automatic authentication.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-SIGN-UP)
+    - id: SCN-REQ-2.2-02
+      name: Reject duplicate email
+      steps:
+      - id: STEP-REQ-2.2-02-01
+        Given: Alice registers an account. A separate anonymous browser opens Sign up using the email Alice has
+          registered.
+        When: Enter that same registered email and a valid password, then submit Create account.
+        Then: Email is already in use appears within the retained form; the browser remains anonymous and no signed-in
+          account identity action appears.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-SIGN-UP)
+    - id: SCN-REQ-2.2-03
+      name: Reject weak password
+      steps:
+      - id: STEP-REQ-2.2-03-01
+        Given: An anonymous visitor chooses an unused valid email address.
+        When: Enter the unused email and short as Password, then submit Create account.
+        Then: The form visibly explains the minimum eight-character requirement and stays open; the proposed email
+          account identity action is absent and registration does not authenticate.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-SIGN-UP)
+    children: []
+  - id: REQ-2.6
+    name: Authenticate a newly registered account
+    description:
+      text: A member who creates an account using Email, Password and Create account can sign in with the same credentials
+        through Log in in a separate anonymous browser. Sign in opens the question feed and displays the registered
+        email as the account identity action using the registered email. Email verification is not required.
+      image:
+      - id: IMG-SIGN-UP
+        reference: reference/sign-up.png
+        page: signup
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+    scenarios:
+    - id: SCN-REQ-2.6-01
+      name: Log in with UI-created credentials
+      steps:
+      - id: STEP-REQ-2.6-01-01
+        Given: A new member registers through Sign up using an unused email address and Password123!. Registration
+          signs the member in. The member then opens the same application in a separate anonymous browser, where
+          no account account identity action is present.
+        When: In the separate anonymous browser session open Log in, enter the created Email and Password123!, and
+          submit Sign in.
+        Then: Credential submission displays that exact registered email as the account identity action and opens
+          the question feed; the account is usable independently of the original registration session.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-SIGN-UP)
+        - \ref[image](IMG-LOGIN)
+        - \ref[image](IMG-HOMEPAGE)
+    children: []
+- id: REQ-3
+  name: Publish and maintain questions
+  description:
+    text: 'Visitors browse and read questions with titles, rendered bodies, tags, author email, actual UTC creation/modification
+      dates, answer counts and view counts. Signed-in members publish questions and edit only their own content.
+      Saving updates the same question and retains its revisions; cancelling preserves the last saved state.
+
+
+      An example question is "How can I safely retry an idempotent HTTP request in Node.js?", with node.js, http
+      and retry tags and the body: I am building a Node.js service and need a safe retry pattern for idempotent
+      HTTP requests. I have already tried a simple timeout wrapper, but I need guidance on exponential backoff,
+      duplicate suppression, timeout handling, and observability across intermittent failures in production. What
+      patterns should I use and how should I structure retries so the client remains correct, debuggable, and safe
+      for repeated delivery attempts?'
+  scenarios: []
+  children:
+  - id: REQ-3.1
+    name: Open public Questions listing
+    description:
+      text: Following Questions in main navigation opens the question feed with Ask Question and published question
+        summaries.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+    scenarios:
+    - id: SCN-REQ-3.1-01
+      name: Open public Questions listing
+      steps:
+      - id: STEP-REQ-3.1-01-01
+        Given: A registered member has published a public question through Ask Question. A separate visitor opens
+          the populated homepage.
+        When: Follow Questions in Main navigation.
+        Then: The question feed exposes Ask Question and published question summaries.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+    children: []
+  - id: REQ-3.2
+    name: Read question detail
+    description:
+      text: Opening a published question displays its title, rendered body, tags and an Author region containing
+        the actual author email. Asked and Modified show the actual UTC publication and latest saved revision dates.
+        View count reflects visits and does not decrease on reload; feed and detail agree on tags and answer count.
+        Only the author has a usable Edit action. No voting, badge, reputation, comment or deletion control is required.
+      image:
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-3.2-01
+      name: Read a published question
+      steps:
+      - id: STEP-REQ-3.2-01-01
+        Given: A member registers, publishes a retry question with the example body and node.js/http/retry tags,
+          then saves a revision. A different registered member signs in.
+        When: Search for and open the question. Inspect its body, tags, Asked, Modified, View count, answer count
+          and Author. Compare the Questions summary with the detail, then reload.
+        Then: The saved body and tags match. Asked and Modified reflect the actual UTC operations. Author shows
+          the publishing email. The reader cannot edit the question. Feed and detail answer counts agree, and the
+          view count does not decrease after reload.
+        references:
+        - \ref[requirement](REQ-6.3)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+        - \ref[image](IMG-QUESTION-PAGE)
+        - \ref[requirement](REQ-3.3)
+        - \ref[requirement](REQ-3.4)
+    children: []
+  - id: REQ-3.3
+    name: Publish a question
+    description:
+      text: A signed-in user clicks "Ask Question", enters "Title" with at least 15 characters and "Body" with at
+        least 220 characters, and selects at least one tag through "Tags". Markdown renders live in "Preview", while
+        "Title character count" shows the title length. Entering node.js displays "Suggestions" including node.js,
+        http, and retry; the tag input accepts comma-separated selected names. "Post Your Question" publishes the
+        entered title, body, and tags, opens their detail, and makes it discoverable in the public question feed
+        and search. Missing or insufficient inputs show Title is required (minimum 15 characters), Question body
+        is required (minimum 220 characters), or Please add at least one tag as applicable, retaining the editor
+        without publishing.
+      image:
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+      - id: IMG-ASK-QUESTION-PAGE
+        reference: reference/ask-question-page.jpeg
+        page: question_editor
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-3.3-01
+      name: Publish with preview and tags
+      steps:
+      - id: STEP-REQ-3.3-01-01
+        Given: A registered author is signed in and has not published the proposed question. The title is "How can
+          I safely retry an idempotent HTTP request in Node.js without duplicating side effects?" and the body uses
+          the retry-question example in REQ-3.
+        When: Click Ask Question, fill Title and Markdown Body, inspect Title character count and Preview, inspect
+          tag suggestions for node.js, then submit node.js,http,retry with Post Your Question. Reload the published
+          detail and open its title from Questions.
+        Then: The character count matches; Preview renders Retry safety and the body; Suggestions includes node.js/http/retry.
+          The published and reloaded question retains the exact title, rendered body and tags and is discoverable
+          from Questions.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+        - \ref[image](IMG-ASK-QUESTION-PAGE)
+        - \ref[image](IMG-QUESTION-PAGE)
+    - id: SCN-REQ-3.3-02
+      name: Reject missing required fields
+      steps:
+      - id: STEP-REQ-3.3-02-01
+        Given: A registered author is signed in with an empty Ask Question editor and has not published the draft.
+          A different, valid question has already been published and is available as a public-search comparison.
+        When: Click Post Your Question with all fields empty; enter a valid title and submit again with Body empty;
+          enter the valid example body in REQ-3 and submit again with Tags empty.
+        Then: Each stage shows the corresponding exact Title is required (minimum 15 characters), Question body
+          is required (minimum 220 characters), or Please add at least one tag message. The editor remains available
+          and no draft content is published. The existing valid question remains discoverable, while searching the
+          attempted nonempty title finds no published question. A search with no matches makes that outcome apparent.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+        - \ref[image](IMG-ASK-QUESTION-PAGE)
+        - \ref[image](IMG-QUESTION-PAGE)
+    - id: SCN-REQ-3.3-03
+      name: Validate title and body minimum lengths
+      steps:
+      - id: STEP-REQ-3.3-03-01
+        Given: A registered author opens Ask Question. The retry-question example body in REQ-3 and the http tag
+          are available.
+        When: Enter a 14-character title with valid Body and Tags and submit; replace it with a valid title, set
+          Body to 219 characters and submit again. Then enter a new 15-character title, exactly 220 body characters
+          and the http tag, and submit.
+        Then: The first two submissions show the corresponding minimum-length error, retain the editor and publish
+          neither invalid question. The boundary-length submission succeeds and displays its exact title and 220-character
+          body. Searching the two rejected titles finds no separately published invalid question.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+        - \ref[image](IMG-ASK-QUESTION-PAGE)
+        - \ref[image](IMG-QUESTION-PAGE)
+    children: []
+  - id: REQ-3.4
+    name: Revise a question
+    description:
+      text: The owner clicks "Edit" within question content to open "Title", "Body", and "Tags" prefilled from that
+        question. The editor provides "Bold", "Italic", and "Code", live "Preview", "How to Edit" guidance, and
+        "Rev" for selecting prior revisions. Users record their reason in "Edit Summary"; "Save edits" updates the
+        question, shows edited metadata, and adds a revision with the reason available through "Timeline" in "Revision
+        history". "Cancel" returns to the original view without applying a draft. Selecting a revision in Rev loads
+        that revision into the editor for inspection; Cancel still leaves the latest saved question unchanged. Bold,
+        Italic and Code apply Markdown to the selected body text and Preview renders that formatting.
+      image:
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+      - id: IMG-EDIT-QUESTION
+        reference: reference/edit-question.jpeg
+        page: question_editor
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+    scenarios:
+    - id: SCN-REQ-3.4-01
+      name: Save revision and summary
+      steps:
+      - id: STEP-REQ-3.4-01-01
+        Given: A registered author has published a retry question with the example body in REQ-3 and node.js, http
+          and retry tags, and opens its Edit action.
+        When: Verify the prefilled title, body and tags, exercise Bold, Italic and Code and inspect Preview. Change
+          the draft title, body and tags, then Cancel and reload to read the unchanged question. Reopen Edit, append
+          clarified to Title and Include bounded retry budgets. to Body, set Tags to http,retry and Edit Summary
+          to Fixed a typo in the second paragraph, then Save edits and open Timeline. Reopen the editor, select
+          the original revision in Rev, then Cancel. The cancelled draft also contains an unsaved Edit Summary.
+        Then: The detail shows the replacement heading and body, edited metadata and only http/retry tags. Revision
+          history contains the summary and both original and replacement body values. Searching the former title
+          does not return a separate original copy. Cancelling either an unsaved edit or a revision inspection preserves
+          the latest saved question after reload. The editor retains the saved fields on reopening; Rev can load
+          the original body while reopening the editor shows the latest saved body, and the formatting controls
+          produce rendered bold, italic and code text. Revision history does not record the discarded draft summary.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[requirement](REQ-3.3)
+        - \ref[requirement](REQ-3.2)
+        - \ref[image](IMG-QUESTION-PAGE)
+        - \ref[image](IMG-EDIT-QUESTION)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+    children: []
+  - id: REQ-3.9
+    name: Retain a saved question revision
+    description:
+      text: The owner saves a revision through "Title", "Body", "Tags", and "Edit Summary", then "Save edits". The
+        public question reflects the saved title, body, and tags, and "Timeline" exposes the retained summary in
+        "Revision history". Reopening through public discovery under another account shows saved values rather than
+        an editor-only draft.
+      image:
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+      - id: IMG-EDIT-QUESTION
+        reference: reference/edit-question.jpeg
+        page: question_editor
+      - id: IMG-QUESTIONS-PAGE
+        reference: reference/questions-page.jpeg
+        page: questions
+    scenarios:
+    - id: SCN-REQ-3.9-01
+      name: Read saved revision as another user
+      steps:
+      - id: STEP-REQ-3.9-01-01
+        Given: A registered author has published a retry question using the example body in REQ-3 and node.js, http
+          and retry tags, then opens Edit. A different registered member can read the public question.
+        When: Append clarified to Title and Use a bounded retry budget. to Body, set Tags to http,retry and Edit
+          Summary to Documented bounded retry budget.; Save edits. Authenticate another member in an independent
+          browser session, search the replacement title, reload the detail and open Timeline.
+        Then: The owner sees the new heading. The independent visitor reads replacement body and only http/retry
+          tags; Revision history retains the submitted summary rather than an editor-local draft. Searching the
+          former title does not return a separate original copy.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[requirement](REQ-3.4)
+        - \ref[image](IMG-QUESTION-PAGE)
+        - \ref[image](IMG-EDIT-QUESTION)
+        - \ref[image](IMG-QUESTIONS-PAGE)
+    children: []
+- id: REQ-4
+  name: Answer and evaluate solutions
+  description:
+    text: 'Signed-in members publish answers and edit only their own answers. Each answer retains its author email
+      and parent question. Only the question owner can accept an answer; at most one answer is accepted, indicated
+      by a green check (the words Accepted answer are optional). Saving retains the body and revision summary, while
+      cancelling preserves the original. Voting and deletion are outside scope.
+
+
+      An example answer is: Use exponential backoff together with an idempotency key so duplicate requests can be
+      safely retried without creating duplicate side effects in downstream services.'
+    image:
+    - id: IMG-POST-ANSWER
+      reference: reference/post-answer.jpeg
+      page: question
+  scenarios: []
+  children:
+  - id: REQ-4.1
+    name: Publish an answer
+    description:
+      text: A signed-in member enters Your Answer and selects Post Your Answer. The answer appears under that question
+        in Answers with the submitting email and entered body, and Answer count increases by one. Reload and another
+        browser reading the same public question retain the answer and count.
+      image:
+      - id: IMG-POST-ANSWER
+        reference: reference/post-answer.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-4.1-01
+      name: Publish and discover own answer
+      steps:
+      - id: STEP-REQ-4.1-01-01
+        Given: One registered member has published a question with no answers. A different registered member signs
+          in and opens that question to answer it.
+        When: Fill Your Answer with the example answer body and select Post Your Answer. Reload the question, then
+          read it in a separate anonymous browser.
+        Then: The answer is attached to the correct question, attributed to the submitting email and retains its
+          body. Answer count is 1 in both the reloaded and independent public views.
+        references:
+        - \ref[requirement](REQ-3.3)
+        - \ref[image](IMG-POST-ANSWER)
+    children: []
+  - id: REQ-4.3
+    name: Accept a single answer
+    description:
+      text: The question owner clicks "Accept answer" in a selected answer to mark it with a green check indicating
+        acceptance, persisting after reload. With two answers, accepting the other transfers the marker and leaves
+        exactly one accepted answer. Non-owners have no usable Accept answer action.
+      image:
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-4.3-01
+      name: Accept and replace definitive solution
+      steps:
+      - id: STEP-REQ-4.3-01-01
+        Given: A registered question owner publishes a question. Alice and Bob register separate accounts and each
+          post an answer; Bob writes "Use a bounded retry budget with diagnostics." The question owner signs in.
+        When: Click Accept answer in Alice's answer, reload, then click Accept answer in Bob’s answer. Reload again
+          after transferring acceptance.
+        Then: 'Alice''s accepted marker remains after reload. Accepting Bob transfers the marker: Answers contains
+          exactly one accepted marker, on Bob, with none remaining on Alice.'
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTION-PAGE)
+    - id: SCN-REQ-4.3-02
+      name: Prevent non-owner acceptance
+      steps:
+      - id: STEP-REQ-4.3-02-01
+        Given: A registered question owner publishes a question and Alice posts an answer. A different ordinary
+          member who does not own the question signs in.
+        When: Open the question and inspect Accept answer and Edit in the other author's answer.
+        Then: Accept answer and Edit are absent or disabled for this non-owner; Answers has no accepted marker.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-QUESTION-PAGE)
+    children: []
+  - id: REQ-4.5
+    name: Revise your own answer
+    description:
+      text: An answer owner clicks "Edit" to open prefilled "Body" and "Edit Summary". "Save edits" updates visible
+        content, adds a revision available through "Timeline" in "Revision history", and shows edited metadata even
+        if the submitted body is unchanged. An empty body shows Body cannot be empty and retains the editor and
+        original answer. "Cancel" discards pending changes.
+      image:
+      - id: IMG-QUESTION-PAGE
+        reference: reference/question-page.jpeg
+        page: question
+    scenarios:
+    - id: SCN-REQ-4.5-01
+      name: Record same-body answer revision
+      steps:
+      - id: STEP-REQ-4.5-01-01
+        Given: A registered member has posted the example answer in REQ-4 under another member’s question, and opens
+          Edit on their own answer.
+        When: Verify Body is prefilled with the standard example answer, keep that same Body, enter Clarified retry
+          safety. in Edit Summary, click Save edits and open the answer's Timeline.
+        Then: The unchanged body remains visible with edited metadata, and Revision history includes Clarified retry
+          safety., demonstrating a saved same-body revision. Reload preserves this result.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-QUESTION-PAGE)
+    - id: SCN-REQ-4.5-02
+      name: Reject empty answer edit
+      steps:
+      - id: STEP-REQ-4.5-02-01
+        Given: A registered member has posted the example answer in REQ-4 under another member’s question, and opens
+          Edit on their own answer.
+        When: Clear Body, click Save edits, then Cancel after inspecting the rejection.
+        Then: Body cannot be empty appears and the editor remains available. Cancel restores the original visible
+          answer body, showing the invalid draft did not replace it. Reload preserves this result.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-QUESTION-PAGE)
+    - id: SCN-REQ-4.5-03
+      name: Cancel answer edit
+      steps:
+      - id: STEP-REQ-4.5-03-01
+        Given: A registered member has posted the example answer in REQ-4 under another member’s question, and opens
+          Edit on their own answer.
+        When: Replace Body with Unsaved answer edit draft., enter Unsaved answer summary. in Edit Summary and choose
+          Cancel. Reload and open the answer’s Timeline.
+        Then: The editor is absent, the original answer body remains, and the answer does not contain the unsaved
+          replacement. Reload preserves this result. Revision history contains no unsaved summary.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-QUESTION-PAGE)
+    children: []
+- id: REQ-6
+  name: Discover by tags and search
+  description:
+    text: Visitors search published questions through the banner Search. Search suggestions and Search results expose
+      the matching question title as an opening action. Current results reflect saved content and distinguish a
+      no-match result. Search does not require tag pages, watched tags or saved filters.
+    image:
+    - id: IMG-SEARCH-AND-FILTER
+      reference: reference/search-and-filter.jpeg
+      page: questions
+  scenarios: []
+  children:
+  - id: REQ-6.3
+    name: Search public questions
+    description:
+      text: Entering words from a published question title in banner Search displays real-time Search suggestions.
+        Pressing Enter opens Search results containing relevant public question links; unrelated questions are excluded.
+        A search with no matches makes the empty outcome apparent and exposes no matching question entries. Selecting
+        a result opens that same saved question. Search also accepts [tag], user:"registered email" and created:YYYY-MM-DD
+        to restrict tags, the author email and the UTC publication date. All supplied criteria combine with title
+        words. For example, title words with [node.js], the actual author email and its actual publication day return
+        only matching saved questions; another tag, author or day is excluded. Profile display-name editing is not
+        required.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.jpeg
+        page: home
+      - id: IMG-SEARCH-AND-FILTER
+        reference: reference/search-and-filter.jpeg
+        page: questions
+    scenarios:
+    - id: SCN-REQ-6.3-01
+      name: Suggest and search react state
+      steps:
+      - id: STEP-REQ-6.3-01-01
+        Given: Alice registers and publishes a React-state question with node.js, http and retry tags, plus unrelated
+          retry and Python questions. She also publishes a React-state question tagged python. Bob registers and
+          publishes a node.js React-state question. Their publication dates are the UTC dates of those operations.
+          A separate visitor is anonymous.
+        When: Enter distinctive React-state title words in banner Search, inspect suggestions, press Enter and open
+          the target result. Then combine those words with [node.js], user:"<author email>" and created:<the target’s UTC
+          publication date> and search again. Finally replace that date with the following day.
+        Then: Suggestions and keyword results expose the exact target title and exclude the unrelated retry and
+          Python questions. Opening the target shows its own heading. The combined search returns the target and
+          excludes questions with the wrong tag or author. Searching the following UTC day excludes all of these
+          questions.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-SEARCH-AND-FILTER)
+    children: []

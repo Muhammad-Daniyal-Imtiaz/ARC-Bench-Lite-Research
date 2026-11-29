@@ -1,0 +1,1107 @@
+id: ROOT
+name: Ctrip travel services
+description:
+  text: 'A simplified flight-booking application: verified-account login, route and date search, fare selection,
+    passenger validation, booking submission, simulated payment, order inspection and unpaid-order cancellation.
+    Saved travelers can be reused. Dates use Asia/Shanghai and payment countdowns decrease with elapsed time. Sessions,
+    travelers and orders persist after reload. Excluded controls in shared screenshots are illustrative.
+
+
+    Test isolation data: additionally pre-provide one independent verified account per scenario as listed below.
+    Each starts with no saved extra travelers or orders and a copy of the main account holder/profile. Each isolated
+    account authenticates by its unique username and the main account password; copied email and mobile values are
+    contact data, not additional login aliases. Data mutations belong only to that account. These are system-provided
+    seed accounts, not a registration feature.
+
+    SCN-REQ-1.1-01 = lite_req1_1_1
+
+    SCN-REQ-1.2-01 = lite_req1_2_1
+
+    SCN-REQ-1.3-01 = lite_req1_3_1
+
+    SCN-REQ-1.3-02 = lite_req1_3_2
+
+    SCN-REQ-1.3-03 = lite_req1_3_3
+
+    SCN-REQ-1.3-04 = lite_req1_3_4
+
+    SCN-REQ-1.3-05 = lite_req1_3_5
+
+    SCN-REQ-1.3-06 = lite_req1_3_6
+
+    SCN-REQ-1.3-07 = lite_req1_3_7
+
+    SCN-REQ-1.8-01 = lite_req1_8_1
+
+    SCN-REQ-2.1-01 = lite_req2_1_1
+
+    SCN-REQ-2.2-01 = lite_req2_2_1
+
+    SCN-REQ-2.2-02 = lite_req2_2_2
+
+    SCN-REQ-2.2-03 = lite_req2_2_3
+
+    SCN-REQ-2.3-01 = lite_req2_3_1
+
+    SCN-REQ-2.3-02 = lite_req2_3_2
+
+    SCN-REQ-2.3-03 = lite_req2_3_3
+
+    SCN-REQ-2.3-04 = lite_req2_3_4
+
+    SCN-REQ-2.4-01 = lite_req2_4_1
+
+    SCN-REQ-2.4-02 = lite_req2_4_2
+
+    SCN-REQ-2.4-03 = lite_req2_4_3
+
+    SCN-REQ-2.11-01 = lite_req2_11_1
+
+    SCN-REQ-2.12-01 = lite_req2_12_1
+
+    SCN-REQ-3.2-01 = lite_req3_2_1
+
+    SCN-REQ-3.3-01 = lite_req3_3_1
+
+    SCN-REQ-3.3-02 = lite_req3_3_2
+
+    SCN-REQ-3.4-01 = lite_req3_4_1
+
+    SCN-REQ-3.5-01 = lite_req3_5_1
+
+    SCN-REQ-3.8-01 = lite_req3_8_1
+
+    SCN-REQ-3.9-01 = lite_req3_9_1
+
+    SCN-REQ-3.11-01 = lite_req3_11_1
+
+    SCN-REQ-3.12-01 = lite_req3_12_1
+
+    SCN-REQ-4.1-01 = lite_req4_1_1
+
+    SCN-REQ-4.2-01 = lite_req4_2_1
+
+    SCN-REQ-4.2-02 = lite_req4_2_2
+
+    SCN-REQ-4.2-03 = lite_req4_2_3
+
+    SCN-REQ-4.2-04 = lite_req4_2_4
+
+    SCN-REQ-4.4-01 = lite_req4_4_1
+
+    SCN-REQ-4.4-02 = lite_req4_4_2
+
+    SCN-REQ-4.5-01 = lite_req4_5_1
+
+    SCN-REQ-5.1-01 = lite_req5_1_1
+
+    SCN-REQ-5.1-02 = lite_req5_1_2
+
+    SCN-REQ-5.3-01 = lite_req5_3_1
+
+    SCN-REQ-5.3-02 = lite_req5_3_2
+
+    SCN-REQ-6.1-01 = lite_req6_1_1'
+scenarios: []
+children:
+- id: REQ-1
+  name: Account access
+  description:
+    text: Provide password login and logout with verified account ctrip_user, email ctrip_user@example.com, mobile
+      13800000013 and password Travel1234. Account accepts username, email or mobile. Login requires Agree to terms.
+      No registration, SMS authentication or credential recovery is required.
+  scenarios: []
+  children:
+  - id: REQ-1.1
+    name: Enter the travel application
+    description:
+      text: The signed-out homepage shows one Ctrip Travel title and one Log in entry in Global navigation, plus
+        the quick-flight form with Origin, Destination and Search flights. A general search box is visible.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.1-01
+      name: Show signed-out entry
+      steps:
+      - id: STEP-REQ-1.1-01-01
+        Given: The visitor is signed out on the homepage.
+        When: Inspect the initial homepage.
+        Then: One Ctrip Travel title and one Log in navigation entry are visible with Origin, Destination and Search
+          flights. A general search box is visible.
+        references:
+        - \ref[image](IMG-INDEX)
+    children: []
+  - id: REQ-1.2
+    name: Open password login
+    description:
+      text: Log in opens a password form with Log in heading, Account, Password, initially unchecked Agree to terms
+        and Log in submission.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+      - id: IMG-LOGIN1
+        reference: reference/login1.png
+        page: login
+      - id: IMG-LOGIN2
+        reference: reference/login2.png
+        page: login
+    scenarios:
+    - id: SCN-REQ-1.2-01
+      name: Open password login
+      steps:
+      - id: STEP-REQ-1.2-01-01
+        Given: The visitor is signed out on the homepage.
+        When: Activate Log in within the main navigation.
+        Then: Log in heading, Account and Password fields are visible.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-LOGIN2)
+    children: []
+  - id: REQ-1.3
+    name: Authenticate with password
+    description:
+      text: Users enter a verified mobile, username, or email in "Account", enter "Password", select the initially
+        unchecked "Agree to terms", and click "Log in". Agreement is required. Missing credentials or incorrect
+        credentials show the specified alert without signing in; success returns home and replaces the login entry
+        with "My account".
+      image:
+      - id: IMG-LOGIN1
+        reference: reference/login1.png
+        page: login
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.3-01
+      name: Authenticate by email
+      steps:
+      - id: STEP-REQ-1.3-01-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked. ctrip_user@example.com is the verified user account.
+        When: Enter Account ctrip_user@example.com and Password Travel1234, check Agree to terms and click Log in.
+        Then: Ctrip Travel homepage opens, My account is visible and the signed-out Log in entry disappears.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-02
+      name: Authenticate by username
+      steps:
+      - id: STEP-REQ-1.3-02-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked. ctrip_user identifies the verified user account.
+        When: Enter Account ctrip_user and Password Travel1234, check Agree to terms and click Log in.
+        Then: Ctrip Travel homepage opens, My account is visible and the signed-out Log in entry disappears.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-03
+      name: Authenticate by mobile
+      steps:
+      - id: STEP-REQ-1.3-03-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked. The verified ctrip_user account has mobile 13800000013 and password Travel1234.
+        When: Enter the verified mobile number and its password, check Agree to terms and select Log in.
+        Then: Ctrip Travel homepage opens, My account is visible and the signed-out Log in entry disappears.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-04
+      name: Reject missing account
+      steps:
+      - id: STEP-REQ-1.3-04-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked.
+        When: Leave Account empty, enter Password Travel1234, check Agree to terms and click Log in.
+        Then: Enter your account alert appears, Account remains visible and My account is absent.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-05
+      name: Reject missing password
+      steps:
+      - id: STEP-REQ-1.3-05-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked.
+        When: Enter Account ctrip_user@example.com, leave Password empty, check Agree to terms and click Log in.
+        Then: Enter your password alert appears, Account remains visible and My account is absent.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-06
+      name: Reject incorrect password
+      steps:
+      - id: STEP-REQ-1.3-06-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked.
+        When: Enter Account ctrip_user@example.com and Password WrongPass123, check Agree to terms and click Log
+          in.
+        Then: Incorrect account or password alert appears, Account remains visible and My account is absent.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    - id: SCN-REQ-1.3-07
+      name: Require legal acceptance
+      steps:
+      - id: STEP-REQ-1.3-07-01
+        Given: The visitor is signed out on the homepage. Log in has been opened from the main navigation; Agree
+          to terms initially is unchecked.
+        When: Enter Account ctrip_user@example.com and Password Travel1234, leave Agree to terms unchecked and click
+          Log in.
+        Then: Agree to terms first alert appears, the login form remains visible and My account is absent.
+        references:
+        - \ref[requirement](REQ-1.2)
+        - \ref[image](IMG-LOGIN1)
+        - \ref[image](IMG-INDEX)
+    children: []
+  - id: REQ-1.8
+    name: End authenticated session
+    description:
+      text: Hovering "My account" reveals the Log out menu entry. Activating it clears the session and replaces
+        My account with Log in on the signed-out homepage, including after reload.
+      image:
+      - id: IMG-ENTER-SELF
+        reference: reference/enter_self.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.8-01
+      name: Log out and retain signed-out state
+      steps:
+      - id: STEP-REQ-1.8-01-01
+        Given: A customer has signed in with a verified account.
+        When: Hover My account, select Log out, then reload.
+        Then: Log in returns to the main navigation and My account disappears, both before and after reload.
+        references:
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-ENTER-SELF)
+    children: []
+- id: REQ-2
+  name: Find flights and select a fare
+  description:
+    text: Search supports route cities, one-way or round-trip date selection, and published flights. City selection
+      includes Chengdu (CTU) in Popular and Guangzhou (CAN) in GHIJ. Two days from today Chengdu–Guangzhou publishes
+      CZ3401 (China Southern, nonstop, ¥320, 11:00, 95%), JD5162 (another airline, stopover, ¥460, 09:00, 88%) and
+      MU5234 (another airline, nonstop, ¥580, 07:30, 91%). The departure calendar displays ¥460 for that day. No
+      Beihai–Mars City flight is published four days from today. No nearby airports, monthly fares, saved searches,
+      filters or sorting are required. Round-trip controls validate dates; the booking and payment flow covers the
+      selected outbound flight only.
+    image:
+    - id: IMG-SEARCH
+      reference: reference/search.png
+      page: home
+    - id: IMG-SEARCH-PANEL
+      reference: reference/search_panel.png
+      page: flight_results
+    - id: IMG-SEARCH-RESULTS
+      reference: reference/search_results.png
+      page: flight_results
+  scenarios: []
+  children:
+  - id: REQ-2.1
+    name: Configure trip type
+    description:
+      text: '"One way" is initially selected, with "Add return" available and "Return date" absent. Selecting "Round
+        trip" reveals Return date, while returning to One way hides it.'
+      image:
+      - id: IMG-SEARCH
+        reference: reference/search.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-2.1-01
+      name: Switch one-way and round-trip modes
+      steps:
+      - id: STEP-REQ-2.1-01-01
+        Given: The visitor is signed out on the homepage. One way is initially selected.
+        When: Inspect Add return and the absent Return date, select Round trip, then select One way again.
+        Then: Round trip reveals Return date; One way removes that field and restores Add return.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-SEARCH)
+    children: []
+  - id: REQ-2.2
+    name: Select and exchange route cities
+    description:
+      text: '"Origin" and "Destination" accept cities; "Swap cities" exchanges their values without searching. "City
+        selection" opens "City selection", with its "City selection" choices: origin defaults to Popular with Chengdu,
+        while the destination''s GHIJ tab includes Guangzhou. Choosing a city closes the dialog and fills the city
+        and airport code.'
+      image:
+      - id: IMG-CITY-SELECTION
+        reference: reference/city_selection.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-2.2-01
+      name: Exchange route cities
+      steps:
+      - id: STEP-REQ-2.2-01-01
+        Given: The visitor is signed out on the homepage.
+        When: Enter Origin Chengdu and Destination Guangzhou, then click Swap cities.
+        Then: Origin becomes Guangzhou and Destination becomes Chengdu.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-CITY-SELECTION)
+    - id: SCN-REQ-2.2-02
+      name: Choose a popular origin
+      steps:
+      - id: STEP-REQ-2.2-02-01
+        Given: The visitor is signed out on the homepage.
+        When: Click Origin, inspect the selected Popular tab in City selection, then click Chengdu.
+        Then: Origin becomes Chengdu (CTU) and City selection closes.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-CITY-SELECTION)
+    - id: SCN-REQ-2.2-03
+      name: Choose destination by pinyin group
+      steps:
+      - id: STEP-REQ-2.2-03-01
+        Given: The visitor is signed out on the homepage.
+        When: Click Destination, select GHIJ within City selection and click Guangzhou.
+        Then: Destination becomes Guangzhou (CAN) and City selection closes.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-CITY-SELECTION)
+    children: []
+  - id: REQ-2.3
+    name: Choose valid journey dates
+    description:
+      text: Opening Departure date shows a calendar with daily fares. Selecting an available departure sets the
+        date and closes the calendar. Dates before today are disabled. Add return selects Round trip and opens the
+        Return date calendar. A return four days after departure displays a four-day trip, and dates before departure
+        cannot be selected.
+      image:
+      - id: IMG-DATE-SELECTION
+        reference: reference/date_selection.png
+        page: home
+      - id: IMG-DATE-SELECTION-2
+        reference: reference/date_selection_2.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-2.3-01
+      name: Select a future departure with fare
+      steps:
+      - id: STEP-REQ-2.3-01-01
+        Given: The visitor is signed out on the homepage. Calendar fares include ¥460 for two days from today.
+        When: Open Departure date, inspect the fare, then click two days from today.
+        Then: ¥460 is displayed; Departure date becomes two days from today and the date picker closes.
+        references:
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-DATE-SELECTION)
+        - \ref[image](IMG-DATE-SELECTION-2)
+    - id: SCN-REQ-2.3-02
+      name: Disable past departure dates
+      steps:
+      - id: STEP-REQ-2.3-02-01
+        Given: The visitor is signed out on the homepage.
+        When: Open Departure date and inspect yesterday.
+        Then: The past date is shown and cannot be selected.
+        references:
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-DATE-SELECTION)
+        - \ref[image](IMG-DATE-SELECTION-2)
+    - id: SCN-REQ-2.3-03
+      name: Add a four-day return trip
+      steps:
+      - id: STEP-REQ-2.3-03-01
+        Given: The visitor is signed out on the homepage. Departure date has been selected as two days from today.
+        When: Click Add return and select six days from today.
+        Then: Round trip is selected, Return date becomes six days from today and 4 days is displayed.
+        references:
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-DATE-SELECTION)
+        - \ref[image](IMG-DATE-SELECTION-2)
+    - id: SCN-REQ-2.3-04
+      name: Disable return before departure
+      steps:
+      - id: STEP-REQ-2.3-04-01
+        Given: The visitor is signed out on the homepage. Departure date has been selected as two days from today.
+        When: Click Add return and inspect return choice tomorrow.
+        Then: The earlier return date is shown and cannot be selected.
+        references:
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-DATE-SELECTION)
+        - \ref[image](IMG-DATE-SELECTION-2)
+    children: []
+  - id: REQ-2.4
+    name: Execute matching or empty flight search
+    description:
+      text: Users enter the origin, destination and departure date and select Search flights. The results retain
+        those choices and show the matching flights with fare, airline, stops, departure time and on-time rate.
+        For example, a Chengdu–Guangzhou search for two days from today returns CZ3401, JD5162 and MU5234. Equal
+        cities show Origin and destination cannot be the same. Beihai–Mars City four days from today shows No flights
+        found and offers Modify search.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+      - id: IMG-SEARCH-RESULTS
+        reference: reference/search_results.png
+        page: flight_results
+    scenarios:
+    - id: SCN-REQ-2.4-01
+      name: Show matching published flights
+      steps:
+      - id: STEP-REQ-2.4-01-01
+        Given: The visitor is signed out on the homepage. The system has published three flights from Chengdu to
+          Guangzhou for departure two days from today.
+        When: Enter Origin Chengdu and Destination Guangzhou, choose Departure date two days from today and click
+          Search flights.
+        Then: Flight results opens with exactly CZ3401, JD5162 and MU5234; Origin, Destination and Departure date
+          retain Chengdu, Guangzhou and two days from today.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[requirement](REQ-2.3)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-SEARCH-RESULTS)
+    - id: SCN-REQ-2.4-02
+      name: Reject identical cities
+      steps:
+      - id: STEP-REQ-2.4-02-01
+        Given: The visitor is signed out on the homepage.
+        When: Enter Chengdu in both Origin and Destination and click Search flights.
+        Then: Origin and destination cannot be the same alert appears; editable search remains and Flight results
+          does not open.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[requirement](REQ-2.3)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-SEARCH-RESULTS)
+    - id: SCN-REQ-2.4-03
+      name: Show empty route result
+      steps:
+      - id: STEP-REQ-2.4-03-01
+        Given: The visitor is signed out on the homepage. No Beihai–Mars City flight is published for four days
+          from today.
+        When: Enter Origin Beihai and Destination Mars City, select Departure date four days from today and click
+          Search flights.
+        Then: Flight list has no flight listitems and displays No flights found with Modify search.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[requirement](REQ-2.3)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-SEARCH-RESULTS)
+    children: []
+  - id: REQ-2.11
+    name: Inspect and collapse fare options
+    description:
+      text: Within "Flight JD5162", Show fares reveals Fare options with its Economy fare group and Refund and change
+        rules. Hide fares closes those options and restores Show fares.
+      image:
+      - id: IMG-SEARCH-RESULTS
+        reference: reference/search_results.png
+        page: flight_results
+    scenarios:
+    - id: SCN-REQ-2.11-01
+      name: Expand and collapse the selected flight fare
+      steps:
+      - id: STEP-REQ-2.11-01-01
+        Given: The visitor has used Origin Chengdu, Destination Guangzhou, Departure date two days from today and
+          Search flights; Flight list contains CZ3401 (¥320, 11:00, 95%, nonstop), JD5162 (¥460, 09:00, 88%, stopover)
+          and MU5234 (¥580, 07:30, 91%, nonstop).
+        When: Click Show fares within Flight JD5162, inspect its Fare options, then click Hide fares within the
+          same flight.
+        Then: Fare options displays Economy fare and Refund and change rules; Hide fares closes that region and
+          restores Show fares.
+        references:
+        - \ref[requirement](REQ-2.4)
+        - \ref[image](IMG-SEARCH-RESULTS)
+    children: []
+  - id: REQ-2.12
+    name: Select the identified flight and fare
+    description:
+      text: In Flight JD5162, Show fares exposes Economy fare. Book opens Book flight with that flight, route, departure
+        date and fare preserved. Enter booking after verified-account login; anonymous search is allowed and a signed-out
+        visitor must authenticate before booking.
+      image:
+      - id: IMG-SEARCH-RESULTS
+        reference: reference/search_results.png
+        page: flight_results
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-2.12-01
+      name: Book JD5162 Economy fare
+      steps:
+      - id: STEP-REQ-2.12-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The visitor has used Origin
+          Chengdu, Destination Guangzhou, Departure date two days from today and Search flights; Flight list contains
+          CZ3401 (¥320, 11:00, 95%, nonstop), JD5162 (¥460, 09:00, 88%, stopover) and MU5234 (¥580, 07:30, 91%,
+          nonstop).
+        When: Click Show fares within Flight JD5162 and Book within its Economy fare group.
+        Then: Book flight opens for JD5162 with the selected Chengdu–Guangzhou route, two days from today and Economy
+          fare retained.
+        references:
+        - \ref[requirement](REQ-2.11)
+        - \ref[image](IMG-SEARCH-RESULTS)
+        - \ref[image](IMG-BOOK2)
+    children: []
+- id: REQ-3
+  name: Book, price and pay for flights
+  description:
+    text: Book JD5162 Economy for ¥460 plus ¥70 tax per passenger. Fee breakdown begins with one passenger and ¥530;
+      selecting two saved travelers updates it to two and ¥1060. No optional paid services are included. Validate
+      passenger identity and contact mobile separately, require booking terms, then create an account-owned unpaid
+      order. The cashier shows Time remaining and an unpaid-expiry reminder; expiry closes unpaid orders. Alipay
+      simulates payment for the same order. Authentication is required before entering booking; signed-out visitors
+      can log in and continue their selected journey.
+    image:
+    - id: IMG-BOOK1-MENTION
+      reference: reference/book1_mention.png
+      page: booking
+    - id: IMG-BOOK2
+      reference: reference/book2.png
+      page: booking
+    - id: IMG-BOOK3
+      reference: reference/book3.png
+      page: booking
+    - id: IMG-BOOK4
+      reference: reference/book4.png
+      page: payment
+  scenarios: []
+  children:
+  - id: REQ-3.2
+    name: Select frequent passengers and recalculate totals
+    description:
+      text: 'Signed-in customers can create two frequent travelers through Common information → Travelers and select
+        those named records within Frequent passengers. Selected passengers reflects both identities. Fee breakdown
+        updates from Passengers: 1 and Order total: ¥530 to Passengers: 2 and Order total: ¥1060, using ¥460 fare
+        plus ¥70 tax per passenger.'
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.2-01
+      name: Fill two passengers with corresponding total
+      steps:
+      - id: STEP-REQ-3.2-01-01
+        Given: 'The customer is signed in with its scenario-specific verified account. A verified customer has saved
+          two uniquely named travelers through Common information → Travelers, opened JD5162 Economy two days from
+          today, and sees Passengers: 1 and Order total: ¥530.'
+        When: Select those two saved travelers within Frequent passengers.
+        Then: 'Selected passengers contains exactly those two named records; Fee breakdown shows Passengers: 2 and
+          Order total: ¥1060.'
+        references:
+        - \ref[requirement](REQ-2.12)
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-BOOK2)
+    children: []
+  - id: REQ-3.3
+    name: Validate ad hoc passenger identity
+    description:
+      text: '"Passenger details" provides Full name and ID number for an ad hoc passenger, alongside "Contact mobile".
+        Leaving ID number validates its checksum: a checksum-valid ID is accepted, while 123 shows Enter a valid
+        ID number. The passenger is not saved as a frequent traveler, and validates the checksum without an external
+        identity lookup.'
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.3-01
+      name: Accept checksum-valid passenger identity
+      steps:
+      - id: STEP-REQ-3.3-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530.
+        When: Enter Full name Wang Wu and ID number 110101199001011237 in Passenger details, then focus Contact
+          mobile to leave the ID field.
+        Then: The valid ID value remains and Passenger details has no visible validation alert.
+        references:
+        - \ref[requirement](REQ-2.12)
+        - \ref[image](IMG-BOOK2)
+    - id: SCN-REQ-3.3-02
+      name: Reject invalid passenger identity
+      steps:
+      - id: STEP-REQ-3.3-02-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530.
+        When: Enter Full name Wang Wu and ID number 123 in Passenger details, then focus Contact mobile.
+        Then: Passenger details displays Enter a valid ID number.
+        references:
+        - \ref[requirement](REQ-2.12)
+        - \ref[image](IMG-BOOK2)
+    children: []
+  - id: REQ-3.4
+    name: Open new passenger entry during booking
+    description:
+      text: Clicking "Add passenger" opens "Add passenger" with passenger entry inputs, including "Full name" and
+        "ID number".
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.4-01
+      name: Open booking passenger dialog
+      steps:
+      - id: STEP-REQ-3.4-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530.
+        When: Click Add passenger.
+        Then: Add passenger dialog opens with Full name and ID number entry fields.
+        references:
+        - \ref[requirement](REQ-2.12)
+        - \ref[image](IMG-BOOK2)
+    children: []
+  - id: REQ-3.5
+    name: Confirm booking contact mobile
+    description:
+      text: '"Contact mobile" defaults to the signed-in mobile 13800000013. Replacing it with valid 13800000014
+        and leaving focus retains the value without a contact validation alert in "Contact information". Contact
+        feedback remains separate from "Passenger details".'
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.5-01
+      name: Replace prefilled contact mobile
+      steps:
+      - id: STEP-REQ-3.5-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530. The customer has signed in
+          with a registered mobile number, shown initially in Contact mobile.
+        When: Replace Contact mobile with 13800000014, then focus Full name in Passenger details.
+        Then: The replacement mobile remains and Contact information has no visible validation alert.
+        references:
+        - \ref[requirement](REQ-2.12)
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-BOOK2)
+    children: []
+  - id: REQ-3.8
+    name: Submit passenger booking to cashier
+    description:
+      text: A signed-in customer completes "Full name" and "ID number" in "Passenger details" with Wang Wu and checksum-valid
+        110101199001011237, enters 13800000014 in "Contact mobile", selects "Agree to booking terms", and clicks
+        "Submit order". The JD5162 order awaits payment, showing Payment heading, "Time remaining" with textual
+        remaining duration, and Unpaid orders are cancelled when the timer expires.
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+      - id: IMG-BOOK4
+        reference: reference/book4.png
+        page: payment
+    scenarios:
+    - id: SCN-REQ-3.8-01
+      name: Submit a valid unpaid booking
+      steps:
+      - id: STEP-REQ-3.8-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530.
+        When: Enter Full name Wang Wu and ID number 110101199001011237 in Passenger details, enter Contact mobile
+          13800000014, check Agree to booking terms and click Submit order.
+        Then: Payment opens with a visible Time remaining timer representing a positive duration and Unpaid orders
+          are cancelled when the timer expires reminder.
+        references:
+        - \ref[requirement](REQ-3.3)
+        - \ref[image](IMG-BOOK2)
+        - \ref[image](IMG-BOOK4)
+    children: []
+  - id: REQ-3.9
+    name: Pay a submitted order
+    description:
+      text: At the cashier, selecting "Alipay" and clicking "Pay now" simulates payment for the submitted JD5162
+        order and displays Payment successful for that same order.
+      image:
+      - id: IMG-BOOK4
+        reference: reference/book4.png
+        page: payment
+    scenarios:
+    - id: SCN-REQ-3.9-01
+      name: Pay with simulated Alipay
+      steps:
+      - id: STEP-REQ-3.9-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530. Enter Full name Wang Wu and
+          ID number 110101199001011237 in Passenger details, enter Contact mobile 13800000014, check Agree to booking
+          terms and click Submit order. The resulting unpaid order is open at Payment.
+        When: Select Alipay and click Pay now. Open Orders, view that same order by its assigned number, then reload.
+        Then: Payment successful status appears and JD5162 remains visible for the same order. The same order is
+          Not traveled after payment and reload; Pay now and Cancel order are unavailable.
+        references:
+        - \ref[requirement](REQ-3.8)
+        - \ref[image](IMG-BOOK4)
+    children: []
+  - id: REQ-3.11
+    name: Reject order submission with an invalid passenger ID
+    description:
+      text: ID 123 in "Passenger details" prevents "Submit order" from creating a payable order even with valid
+        "Contact mobile" and selected "Agree to booking terms". Enter a valid ID number remains visible; Book flight
+        stays open and Payment does not appear.
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.11-01
+      name: Reject order submission with an invalid passenger ID
+      steps:
+      - id: STEP-REQ-3.11-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530.
+        When: Enter Full name Wang Wu and ID number 123 in Passenger details, Contact mobile 13800000014 and checked
+          Agree to booking terms, then click Submit order.
+        Then: Enter a valid ID number appears in Passenger details; Book flight remains and Payment is absent.
+        references:
+        - \ref[requirement](REQ-3.3)
+        - \ref[image](IMG-BOOK2)
+    children: []
+  - id: REQ-3.12
+    name: Require booking terms before order submission
+    description:
+      text: '"Agree to booking terms" starts unchecked. Even with valid "Passenger details" and "Contact mobile",
+        clicking "Submit order" without agreement shows a visible validation alert, retains Book flight, and never
+        advances to Payment. Alert wording is unrestricted.'
+      image:
+      - id: IMG-BOOK2
+        reference: reference/book2.png
+        page: booking
+    scenarios:
+    - id: SCN-REQ-3.12-01
+      name: Require booking terms before order submission
+      steps:
+      - id: STEP-REQ-3.12-01-01
+        Given: The customer is signed in with its scenario-specific verified account. The customer has searched
+          Chengdu–Guangzhou for two days from today, clicked Show fares in Flight JD5162 and Book in Economy fare;
+          Book flight is open with one-passenger fare ¥460 plus tax ¥70, total ¥530. Agree to booking terms starts
+          unchecked.
+        When: Enter Wang Wu and valid ID 110101199001011237 in Passenger details and Contact mobile 13800000014,
+          leave agreement unchecked and click Submit order.
+        Then: A visible validation alert appears; Book flight remains open and Payment is absent.
+        references:
+        - \ref[requirement](REQ-3.3)
+        - \ref[image](IMG-BOOK2)
+    children: []
+- id: REQ-4
+  name: Inspect and cancel orders
+  description:
+    text: 'Orders shows only the signed-in account''s orders. Each order shows its number, booking date, itinerary,
+      flight, total and display status. Not traveled and Pending review are distinct from payment state. Actions
+      apply to the selected order. Unpaid orders show the payment deadline countdown and expiry reminder.
+
+
+      The system supplies existing orders for customers with prior bookings. The sample customer signs in as ctrip_user
+      with password Travel1234. That account owns CTRIP20260721001, an unpaid JD5162 Chengdu–Guangzhou order for
+      ¥530; CTRIP20260722002, a paid CZ3401 order for ¥390 whose trip is upcoming; and CTRIP20260718003, a paid
+      MU5234 order for ¥650 whose trip is past and pending review. Existing bookings retain their recorded dates.
+      A customer without orders sees an empty list. Stable order numbers encode identifiers, not required departure
+      dates: seed the Not traveled trip in the future relative to Asia/Shanghai today, the Pending review trip in
+      the past, and the Pending payment order with a live future payment deadline at initialization.'
+    image:
+    - id: IMG-ENTER-ORDER
+      reference: reference/enter_order.png
+      page: home
+    - id: IMG-ORDER1
+      reference: reference/order1.png
+      page: orders
+    - id: IMG-ORDER2
+      reference: reference/order2.png
+      page: order_details
+  scenarios: []
+  children:
+  - id: REQ-4.1
+    name: Open account order list
+    description:
+      text: '"My account" opens an account menu with Orders. Selecting Orders displays the heading and "Order list",
+        containing only orders owned by the signed-in account.
+
+
+        The list shows the selected customer’s orders, with one entry for each order number.'
+      image:
+      - id: IMG-ENTER-ORDER
+        reference: reference/enter_order.png
+        page: home
+      - id: IMG-ORDER1
+        reference: reference/order1.png
+        page: orders
+    scenarios:
+    - id: SCN-REQ-4.1-01
+      name: Open orders from account menu
+      steps:
+      - id: STEP-REQ-4.1-01-01
+        Given: A customer has signed in with a verified account.
+        When: Click My account, inspect the menu, then activate Orders.
+        Then: The menu contains Orders; Orders heading and Order list open for this account.
+        references:
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-ENTER-ORDER)
+        - \ref[image](IMG-ORDER1)
+    children: []
+  - id: REQ-4.2
+    name: Filter orders by lifecycle state
+    description:
+      text: '"All orders", "Not traveled", "Pending payment", and "Pending review" filter "Order list" by the lifecycle
+        states stated in these requirements. All orders shows every order with its flight, total, and status; the
+        pending entry offers Pay now.'
+      image:
+      - id: IMG-ORDER1
+        reference: reference/order1.png
+        page: orders
+    scenarios:
+    - id: SCN-REQ-4.2-01
+      name: Filter pending payment
+      steps:
+      - id: STEP-REQ-4.2-01-01
+        Given: The customer signs in as ctrip_user with password Travel1234 and opens Orders with the three bookings
+          described in Inspect and cancel orders.
+        When: Select Pending payment.
+        Then: Exactly CTRIP20260721001 remains with Pending payment and Pay now; the other two orders are excluded.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+    - id: SCN-REQ-4.2-02
+      name: Filter not traveled
+      steps:
+      - id: STEP-REQ-4.2-02-01
+        Given: The customer signs in as ctrip_user with password Travel1234 and opens Orders with the three bookings
+          described in Inspect and cancel orders.
+        When: Select Not traveled.
+        Then: Exactly CTRIP20260722002 remains with Not traveled; the pending-payment and pending-review orders
+          are excluded.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+    - id: SCN-REQ-4.2-03
+      name: Filter pending review
+      steps:
+      - id: STEP-REQ-4.2-03-01
+        Given: The customer signs in as ctrip_user with password Travel1234 and opens Orders with the three bookings
+          described in Inspect and cancel orders.
+        When: Select Pending review.
+        Then: Exactly CTRIP20260718003 remains with Pending review; the other two orders are excluded.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+    - id: SCN-REQ-4.2-04
+      name: Show all account orders
+      steps:
+      - id: STEP-REQ-4.2-04-01
+        Given: The customer signs in as ctrip_user with password Travel1234 and opens Orders with the three bookings
+          described in Inspect and cancel orders.
+        When: Select All orders.
+        Then: Exactly the three owned orders appear with their corresponding JD5162/¥530, CZ3401/¥390 and MU5234/¥650
+          flight/total values and the stated lifecycle statuses.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+    children: []
+  - id: REQ-4.4
+    name: Inspect identified order details
+    description:
+      text: View details opens the unpaid booking and shows its order number, "Flight itinerary" showing JD5162
+        and Chengdu–Guangzhou, and Refund and change rules. "Payment status" displays Pending payment, a decreasing
+        Time remaining timer, expiry reminder, Pay now, and Cancel order.
+      image:
+      - id: IMG-ORDER1
+        reference: reference/order1.png
+        page: orders
+      - id: IMG-ORDER2
+        reference: reference/order2.png
+        page: order_details
+    scenarios:
+    - id: SCN-REQ-4.4-01
+      name: Inspect unpaid itinerary and payment countdown
+      steps:
+      - id: STEP-REQ-4.4-01-01
+        Given: A signed-in customer has just submitted an unpaid JD5162 booking from Chengdu to Guangzhou and opened
+          its Order details.
+        When: Inspect Order details, Flight itinerary and Payment status; record Time remaining and check it again
+          after time has elapsed.
+        Then: The order number, JD5162 and Chengdu to Guangzhou are visible; itinerary offers Refund and change
+          rules; Payment status displays Pending payment, expiry reminder, Pay now and Cancel order, and its positive
+          Time remaining decreases.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+        - \ref[image](IMG-ORDER2)
+    - id: SCN-REQ-4.4-02
+      name: Read refund and change conditions
+      steps:
+      - id: STEP-REQ-4.4-02-01
+        Given: A signed-in customer has just submitted an unpaid JD5162 booking from Chengdu to Guangzhou and opened
+          its Order details.
+        When: Click Refund and change rules within Flight itinerary.
+        Then: 'Flight itinerary displays Refund fee: ¥100 and Changes allowed before departure.'
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-ORDER1)
+        - \ref[image](IMG-ORDER2)
+    children: []
+  - id: REQ-4.5
+    name: Cancel an unpaid order after confirmation
+    description:
+      text: A customer can cancel an unpaid order after submitting it. Cancel order in Payment status opens a confirmation
+        dialog. Confirm cancellation closes the selected order, and its Closed status persists after reload.
+      image:
+      - id: IMG-ORDER2
+        reference: reference/order2.png
+        page: order_details
+      - id: IMG-ORDER1
+        reference: reference/order1.png
+        page: orders
+    scenarios:
+    - id: SCN-REQ-4.5-01
+      name: Confirm unpaid order cancellation
+      steps:
+      - id: STEP-REQ-4.5-01-01
+        Given: A signed-in customer has submitted an unpaid booking for JD5162 and opened that order from Orders.
+          Its payment status is Pending payment.
+        When: Click Cancel order within Payment status, then Confirm cancellation within Cancel order dialog; reload.
+        Then: The same order number shows Closed in Payment status before and after reload.
+        references:
+        - \ref[requirement](REQ-4.4)
+        - \ref[image](IMG-ORDER2)
+        - \ref[image](IMG-ORDER1)
+    children: []
+- id: REQ-5
+  name: Manage reusable booking information
+  description:
+    text: Personal center exposes Common information. Its initially collapsed navigation toggles Travelers only.
+      Saved travelers belong to the signed-in account, persist after reload and can be selected during booking.
+      Addresses, contacts, invoices, traveler editing and deletion are outside scope.
+    image:
+    - id: IMG-ENTER-SELF
+      reference: reference/enter_self.png
+      page: home
+    - id: IMG-PASSENGER
+      reference: reference/passenger.png
+      page: travelers
+  scenarios: []
+  children:
+  - id: REQ-5.1
+    name: Open personal center and reusable information
+    description:
+      text: My account → Personal center displays Personal center and Common information. The latter expands and
+        collapses the Travelers link, initially hidden.
+      image:
+      - id: IMG-ENTER-SELF
+        reference: reference/enter_self.png
+        page: home
+      - id: IMG-MYINFO
+        reference: reference/myinfo.png
+        page: profile
+    scenarios:
+    - id: SCN-REQ-5.1-01
+      name: Open personal center
+      steps:
+      - id: STEP-REQ-5.1-01-01
+        Given: A customer has signed in and accepted the terms.
+        When: Click My account, inspect the menu, then activate Personal center.
+        Then: The menu offers Personal center; its heading opens with Common information available.
+        references:
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-ENTER-SELF)
+        - \ref[image](IMG-MYINFO)
+    - id: SCN-REQ-5.1-02
+      name: Expand and collapse reusable information navigation
+      steps:
+      - id: STEP-REQ-5.1-02-01
+        Given: The customer is signed in and has opened My account → Personal center. Common information starts
+          collapsed.
+        When: Click Common information, inspect its links, then click it again.
+        Then: Travelers becomes visible; collapsing Common information hides that link.
+        references:
+        - \ref[requirement](REQ-1.3)
+        - \ref[image](IMG-ENTER-SELF)
+        - \ref[image](IMG-MYINFO)
+    children: []
+  - id: REQ-5.3
+    name: Save a reusable traveler
+    description:
+      text: Add traveler opens "Add traveler" with "Full name", "ID number", and "Save traveler". Saving a traveler,
+        for example Wang Wu, with a valid ID adds that owner-specific traveler to "Traveler list", displaying masked
+        110101********1237 and persisting after reload. Empty name shows Enter a full name within the form, keeps
+        it open, and creates no record.
+      image:
+      - id: IMG-PASSENGER
+        reference: reference/passenger.png
+        page: travelers
+      - id: IMG-ADDPASSENGER
+        reference: reference/addpassenger.png
+        page: traveler_form
+    scenarios:
+    - id: SCN-REQ-5.3-01
+      name: Save traveler and retain masked identity
+      steps:
+      - id: STEP-REQ-5.3-01-01
+        Given: The customer is signed in and has opened My account → Personal center. The customer starts with an
+          empty Traveler list; the Wang Wu name and ID 110101199001011237 are available.
+        When: Open Common information → Travelers, click Add traveler, enter the Wang Wu name and ID 110101199001011237,
+          click Save traveler, then reload.
+        Then: Exactly one traveler is added with the submitted name and masked ID 110101********1237; the same name
+          and masked identity remain after reload.
+        references:
+        - \ref[requirement](REQ-5.1)
+        - \ref[image](IMG-PASSENGER)
+        - \ref[image](IMG-ADDPASSENGER)
+    - id: SCN-REQ-5.3-02
+      name: Reject traveler without full name
+      steps:
+      - id: STEP-REQ-5.3-02-01
+        Given: The customer is signed in and has opened My account → Personal center. The customer has opened Travelers;
+          the current record count is recorded.
+        When: Click Add traveler, leave Full name empty and click Save traveler.
+        Then: Enter a full name appears within Add traveler; the form remains open and Traveler list count is unchanged.
+        references:
+        - \ref[requirement](REQ-5.1)
+        - \ref[image](IMG-PASSENGER)
+        - \ref[image](IMG-ADDPASSENGER)
+    children: []
+- id: REQ-6
+  name: Read personal profile
+  description:
+    text: Personal center → My information displays a read-only profile. For ctrip_user, pre-provide nickname Profile
+      Reader, real name Li Ming, Male, birth date 1990-01-01, mobile 13800000013 and email ctrip_user@example.com.
+      Display the mobile as 138****0013 and email as c***@example.com. Profile editing and security settings are
+      outside scope.
+    image:
+    - id: IMG-MYINFO
+      reference: reference/myinfo.png
+      page: profile
+  scenarios: []
+  children:
+  - id: REQ-6.1
+    name: Read masked personal profile
+    description:
+      text: 'My information shows saved profile values and masks the mobile number and email address. For example,
+        Li Ming’s profile shows 138****0013, c***@example.com, Profile Reader, Male, and 1990-01-01.
+
+
+        The current email and mobile number are masked when shown.'
+      image:
+      - id: IMG-MYINFO
+        reference: reference/myinfo.png
+        page: profile
+    scenarios:
+    - id: SCN-REQ-6.1-01
+      name: Read personal information with masking
+      steps:
+      - id: STEP-REQ-6.1-01-01
+        Given: The customer signs in as ctrip_user with password Travel1234. The pre-provided read-only profile
+          is specified in REQ-6.
+        When: Activate My information.
+        Then: The profile displays the saved personal details and masks the contact values. For example, a profile
+          can show 138****0013, c***@example.com, Profile Reader, Li Ming, Male and 1990-01-01.
+        references:
+        - \ref[requirement](REQ-5.1)
+        - \ref[image](IMG-MYINFO)
+    children: []

@@ -1,0 +1,656 @@
+id: ROOT
+name: PrestaShop Lite storefront and checkout
+description:
+  text: 'A B2C storefront for product discovery, search, product variants and quantity, cart management, customer
+    sign-in and checkout through order confirmation. Displayed dates use UTC.
+
+
+    The store provides verified accounts named Store User with password ShopPass123! and birthdate 1995-08-21. Their
+    emails are:
+
+    - prestashop_user@example.com
+
+    - prestashop_checkout_user@example.com
+
+    - prestashop_checkout_new_address_user@example.com
+
+    - prestashop_checkout_invoice_user@example.com
+
+    - prestashop_checkout_6_6_user@example.com
+
+    - prestashop_checkout_6_7_user@example.com
+
+
+    Each fresh browser starts with an empty cart. Customers enter shipping addresses during checkout; address aliases
+    and all entered fields are runtime values, not fixed seed data. Session, variant selection, cart, shipping address,
+    delivery, payment and orders reflect the actual UI operations. The invoice address is the shipping address.
+
+
+    Registration, password recovery, profile/account management, a separate address book, historical orders, wishlists,
+    category trees, filters, sorting, pagination, carousel interactions, quick view, image zoom, reviews, recently
+    viewed and related products are outside scope. Images guide layout for retained features; excluded controls
+    shown in references are not required.'
+scenarios: []
+children:
+- id: REQ-1
+  name: Storefront discovery
+  description:
+    text: Visitors use persistent Global navigation to return home through Logo, open the Men product list through
+      Products, search, sign in and view Cart. Home shows Popular Products and a footer. English action names are
+      case-insensitive. All retained controls support keyboard use and mobile navigation opens through Menu.
+  scenarios: []
+  children:
+  - id: REQ-1.1
+    name: Discover storefront content
+    description:
+      text: The anonymous homepage has Global navigation with Logo, Products, Search, Sign in and Cart. Products
+        opens the flat Men listing. Popular Products contains Hummingbird detail t-shirt. Cart initially reports
+        0 units and a footer is visible. Desktop controls are keyboard-accessible; at 390 by 844 mobile navigation
+        opens through Menu. Carousel, promotions, newsletter and language selection are not required.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.1-01
+      name: Discover homepage
+      steps:
+      - id: STEP-REQ-1.1-01-01
+        Given: An anonymous visitor has an empty cart and the existing catalog is available.
+        When: Open the storefront homepage.
+        Then: Global navigation, Popular Products containing Hummingbird detail t-shirt and the footer are visible.
+          Logo, Products, Search, Sign in and Cart are available; Cart reports 0.
+        references:
+        - \ref[image](IMG-HOMEPAGE)
+    - id: SCN-REQ-1.1-02
+      name: Use responsive keyboard navigation
+      steps:
+      - id: STEP-REQ-1.1-02-01
+        Given: The anonymous homepage is open with its desktop navigation visible.
+        When: Tab through the desktop controls, resize to 390 by 844, focus Menu and press Enter, then reach Products
+          using Tab.
+        Then: Desktop controls are keyboard reachable; mobile Menu opens navigation and Products receives focus.
+        references:
+        - \ref[image](IMG-HOMEPAGE)
+    children: []
+  - id: REQ-1.3
+    name: Search products
+    description:
+      text: 'Focusing "Search" and entering shirt displays "Search suggestions" with Hummingbird detail t-shirt.
+        Pressing Enter submits the search and displays a "Product list" containing that product.
+
+
+        English action names are case-insensitive. Global navigation remains available across pages; each mutation
+        affects the selected business identity.'
+      image:
+      - id: IMG-SEARCH
+        reference: reference/search.png
+        page: home
+      - id: IMG-CATEGORY
+        reference: reference/category.png
+        page: category
+    scenarios:
+    - id: SCN-REQ-1.3-01
+      name: Suggest and search shirt
+      steps:
+      - id: STEP-REQ-1.3-01-01
+        Given: The anonymous homepage is open and the catalog includes Hummingbird detail t-shirt.
+        When: Fill Search (searchbox) with shirt, inspect Search suggestions, then press Enter in Search.
+        Then: Suggestions include Hummingbird detail t-shirt; the submitted Product list includes that same product.
+        references:
+        - \ref[image](IMG-SEARCH)
+        - \ref[image](IMG-CATEGORY)
+    children: []
+- id: REQ-2
+  name: Catalog exploration
+  description:
+    text: 'Products opens a flat Men listing containing the five products below, each exactly once without pagination.
+      Search returns matching products from the same catalog. Monetary amounts use USD with one numeric value per
+      named amount and an optional currency marker. All default combinations are M/White with available stock 50.
+
+
+      - Hummingbird detail t-shirt: USD 24 (regular USD 30, 20% discount).
+
+      - Hummingbird cart t-shirt: USD 25.
+
+      - Hummingbird checkout-step t-shirt: USD 26.
+
+      - Hummingbird order-confirmation t-shirt: USD 27.
+
+      - Hummingbird order-complete t-shirt: USD 28.
+
+
+      Hummingbird detail t-shirt also offers L/Black at USD 36 with stock 2; M/White costs USD 24 with stock 50.
+      Other size/color combinations need not be offered. Its regular-fit description and tax information are available;
+      the default USD 24 includes tax (USD 20 excluding tax).'
+  scenarios: []
+  children:
+  - id: REQ-2.2
+    name: Inspect and open product cards
+    description:
+      text: The Hummingbird detail t-shirt card shows its named image and keyboard-accessible product link, Sale
+        label, Sale price 24 and Regular price 30. A White color preview is visible on hover. Opening the product
+        link displays the matching detail heading and Add to cart. Quick view and Wishlist are not required.
+      image:
+      - id: IMG-CATEGORY
+        reference: reference/category.png
+        page: category
+      - id: IMG-PRODUCT-DETAIL
+        reference: reference/product_detail.png
+        page: product
+    scenarios:
+    - id: SCN-REQ-2.2-01
+      name: Inspect card and hover actions
+      steps:
+      - id: STEP-REQ-2.2-01-01
+        Given: The visitor is viewing Men with Hummingbird detail t-shirt in Product list.
+        When: Inspect Product Hummingbird detail t-shirt and hover that region.
+        Then: The card shows its named image, product name, Sale price 24, Regular price 30 and Sale label; hover
+          exposes White as a color preview.
+        references:
+        - \ref[image](IMG-CATEGORY)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    - id: SCN-REQ-2.2-02
+      name: Open card using keyboard
+      steps:
+      - id: STEP-REQ-2.2-02-01
+        Given: Men Product list includes Hummingbird detail t-shirt.
+        When: Use keyboard focus to reach its product link and activate it.
+        Then: The exact product detail opens with its named heading and Add to cart.
+        references:
+        - \ref[image](IMG-CATEGORY)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    children: []
+- id: REQ-3
+  name: Product selection
+  description:
+    text: Product details expose the selected product image, name, sale price, tax, variant selection and quantity.
+      Variant price and stock remain consistent through cart and checkout. No zoom, image switching, review or related-product
+      workflow is required.
+  scenarios: []
+  children:
+  - id: REQ-3.1
+    name: Inspect product details
+    description:
+      text: Hummingbird detail t-shirt shows its heading and Add to cart. Product images has one visible main image
+        named for the product. Product information contains its name, Sale price 24, Regular price 30, 20% discount,
+        tax information and regular-fit description. Stock status exposes Available stock for the selected combination.
+      image:
+      - id: IMG-CATEGORY
+        reference: reference/category.png
+        page: category
+      - id: IMG-PRODUCT-DETAIL
+        reference: reference/product_detail.png
+        page: product
+    scenarios:
+    - id: SCN-REQ-3.1-01
+      name: Inspect selected product
+      steps:
+      - id: STEP-REQ-3.1-01-01
+        Given: The existing Hummingbird detail t-shirt is available in Men.
+        When: Open its named product link and inspect Product images and Product information.
+        Then: The detail heading and Add to cart identify the product; one visible main image has its name, and
+          Product information shows Sale price 24, Regular price 30, 20% discount, tax and a regular-fit description.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-CATEGORY)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    children: []
+  - id: REQ-3.2
+    name: Select product combination and quantity
+    description:
+      text: 'Size and color choices establish the selected variant. M/White costs USD 24 with stock 50; L/Black
+        costs USD 36 with stock 2. Stock status shows Available stock: <number>. Quantity starts at 1; Increase
+        quantity and Decrease quantity adjust it without going below 1. Direct entry accepts positive whole numbers.
+        An amount beyond selected stock is rejected with a visible insufficient-stock alert, without adding a cart
+        row or opening success. A successful addition carries the selected size, color, quantity and unit price
+        into the cart; row subtotal is quantity times that price.'
+      image:
+      - id: IMG-PRODUCT-DETAIL
+        reference: reference/product_detail.png
+        page: product
+    scenarios:
+    - id: SCN-REQ-3.2-01
+      name: Choose M and White
+      steps:
+      - id: STEP-REQ-3.2-01-01
+        Given: Hummingbird detail t-shirt detail is open with its available variants.
+        When: Select M in Size (combobox) and White (radio).
+        Then: M is visibly selected and White is checked; the selected combination has sale price 24 and available
+          stock 50.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    - id: SCN-REQ-3.2-02
+      name: Adjust and directly enter quantity
+      steps:
+      - id: STEP-REQ-3.2-02-01
+        Given: Hummingbird detail t-shirt detail is open and Quantity starts at 1.
+        When: Increase quantity, decrease twice, then directly enter a positive whole-number quantity within available
+          stock.
+        Then: Quantity increases from 1 to 2, returns to 1, remains 1 at the lower bound and shows the exact directly
+          entered quantity.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    - id: SCN-REQ-3.2-03
+      name: Reject quantity exceeding stock
+      steps:
+      - id: STEP-REQ-3.2-03-01
+        Given: The anonymous visitor views M/White Hummingbird detail t-shirt with stock 50 and an empty cart.
+        When: Enter a quantity greater than 50 and select Add to cart.
+        Then: The insufficient-stock alert identifies the rejected M/White request; no success dialog or cart row
+          appears and Cart remains empty.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-PRODUCT-DETAIL)
+    - id: SCN-REQ-3.2-04
+      name: Carry selected variant price and stock into cart
+      steps:
+      - id: STEP-REQ-3.2-04-01
+        Given: An anonymous visitor opens Hummingbird detail t-shirt with an empty cart.
+        When: Choose L and Black; inspect price and stock, try quantity 3, then add quantity 2 and open Shopping
+          cart.
+        Then: Sale price is 36 and available stock is 2. Quantity 3 is rejected. Quantity 2 adds one L/Black row
+          with Unit price 36, Quantity 2, Subtotal 72 and cart total 77 including shipping 5.
+    children: []
+  - id: REQ-3.3
+    name: Add product to cart and choose next destination
+    description:
+      text: 'Clicking "Add to cart" for one default available Hummingbird cart t-shirt opens "Product successfully
+        added to your shopping cart" with that product and increases cart count. "Continue shopping" closes the
+        dialog and returns to the same detail; "Proceed to checkout" opens Shopping cart with that product and its
+        correct subtotal.
+
+
+        English action names are case-insensitive. Global navigation remains available across pages; each mutation
+        affects the selected business identity.'
+      image:
+      - id: IMG-ADD-TO-CART
+        reference: reference/add_to_cart.png
+        page: product
+      - id: IMG-CART
+        reference: reference/cart.png
+        page: cart
+    scenarios:
+    - id: SCN-REQ-3.3-01
+      name: Add default product
+      steps:
+      - id: STEP-REQ-3.3-01-01
+        Given: Hummingbird cart t-shirt detail is open with default M/White variant, Quantity 1 and an empty cart.
+        When: Click Add to cart (button).
+        Then: Product successfully added to your shopping cart (dialog) identifies Hummingbird cart t-shirt and
+          Cart reports one unit.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-ADD-TO-CART)
+        - \ref[image](IMG-CART)
+    - id: SCN-REQ-3.3-02
+      name: Continue on same product
+      steps:
+      - id: STEP-REQ-3.3-02-01
+        Given: One default Hummingbird cart t-shirt has been added through Add to cart and its success dialog is
+          open.
+        When: Activate Continue shopping in the success dialog.
+        Then: The dialog closes and the same product detail remains visible.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-ADD-TO-CART)
+        - \ref[image](IMG-CART)
+    - id: SCN-REQ-3.3-03
+      name: Proceed from confirmation to cart
+      steps:
+      - id: STEP-REQ-3.3-03-01
+        Given: One default Hummingbird cart t-shirt has been added through Add to cart and its success dialog is
+          open.
+        When: Activate Proceed to checkout in the success dialog.
+        Then: Shopping cart opens with the named product row and subtotal 25.
+        references:
+        - \ref[requirement](REQ-3.1)
+        - \ref[image](IMG-ADD-TO-CART)
+        - \ref[image](IMG-CART)
+    children: []
+- id: REQ-4
+  name: Cart management
+  description:
+    text: Cart rows identify the actual product and selected Size and Color, image, Unit price, Quantity and Subtotal.
+      Cart summary exposes Items subtotal, Shipping and Total (and Discount only when applicable). Cart counts units.
+      Delivery costs USD 5 for a nonempty cart and empty-cart totals are zero. Quantities, rows and amounts remain
+      consistent across navigation.
+  scenarios: []
+  children:
+  - id: REQ-4.1
+    name: Inspect cart contents and summary
+    description:
+      text: After UI addition, Shopping cart contains exactly one "Hummingbird cart t-shirt" with image, M/White
+        combination, Unit price 25, "Quantity" set to 1, Subtotal 25, and "Delete". "Cart summary" reconciles Items
+        subtotal 25, Shipping 5, and Total 30 including tax. Discount appears only when applicable and is absent
+        for this undiscounted product.
+      image:
+      - id: IMG-CART
+        reference: reference/cart.png
+        page: cart
+    scenarios:
+    - id: SCN-REQ-4.1-01
+      name: Inspect cart row and totals
+      steps:
+      - id: STEP-REQ-4.1-01-01
+        Given: The visitor has added one default M/White Hummingbird cart t-shirt through UI and opened Shopping
+          cart from the success dialog.
+        When: Inspect its named row and Cart summary.
+        Then: Exactly one row shows image, M/White, Unit price 25, Quantity 1, Subtotal 25 and Delete; summary shows
+          Items subtotal 25, Shipping 5 and Total 30 including tax, with no Discount.
+        references:
+        - \ref[requirement](REQ-3.3)
+        - \ref[image](IMG-CART)
+    children: []
+  - id: REQ-4.2
+    name: Change or remove cart items
+    description:
+      text: Clicking "Increase quantity" within "Hummingbird cart t-shirt" changes quantity from 1 to 2, row Subtotal
+        to 50, and Total in "Cart summary" to 55. "Delete" on that row removes it, displays the empty-cart message,
+        and recalculates Items subtotal and Total to 0.
+      image:
+      - id: IMG-CART
+        reference: reference/cart.png
+        page: cart
+    scenarios:
+    - id: SCN-REQ-4.2-01
+      name: Increase cart quantity
+      steps:
+      - id: STEP-REQ-4.2-01-01
+        Given: Shopping cart contains one M/White Hummingbird cart t-shirt priced 25 and quantity 1, added through
+          UI.
+        When: Click Increase quantity within that product row.
+        Then: Quantity becomes 2, row Subtotal becomes 50 and Cart summary Total becomes 55.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-CART)
+    - id: SCN-REQ-4.2-02
+      name: Delete cart product
+      steps:
+      - id: STEP-REQ-4.2-02-01
+        Given: Shopping cart contains one Hummingbird cart t-shirt added through UI.
+        When: Click Delete within its named row.
+        Then: The product row disappears, an empty-cart message appears, and Items subtotal and Total both become
+          0.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-CART)
+    children: []
+  - id: REQ-4.3
+    name: Continue browsing or begin checkout
+    description:
+      text: From Shopping cart, "Continue shopping" opens the flat Men product list with the cart t-shirt available.
+        "Proceed to checkout" opens "Personal Information" and "Order summary" containing the selected product.
+        Both transitions retain the cart.
+      image:
+      - id: IMG-CART
+        reference: reference/cart.png
+        page: cart
+      - id: IMG-CATEGORY
+        reference: reference/category.png
+        page: category
+      - id: IMG-CHECKOUT
+        reference: reference/checkout.png
+        page: checkout
+    scenarios:
+    - id: SCN-REQ-4.3-01
+      name: Return to browsing
+      steps:
+      - id: STEP-REQ-4.3-01-01
+        Given: Shopping cart contains one Hummingbird cart t-shirt added through UI.
+        When: Activate Continue shopping (link).
+        Then: Men opens with Hummingbird cart t-shirt available and the header Cart still reports one unit.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-CART)
+        - \ref[image](IMG-CATEGORY)
+        - \ref[image](IMG-CHECKOUT)
+    - id: SCN-REQ-4.3-02
+      name: Enter checkout with selected cart
+      steps:
+      - id: STEP-REQ-4.3-02-01
+        Given: Shopping cart contains one Hummingbird cart t-shirt added through UI.
+        When: Activate Proceed to checkout (link).
+        Then: Personal Information and Order summary open; the summary still contains the selected Hummingbird cart
+          t-shirt.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-CART)
+        - \ref[image](IMG-CATEGORY)
+        - \ref[image](IMG-CHECKOUT)
+    children: []
+- id: REQ-5
+  name: Checkout completion
+  description:
+    text: Signed-in checkout progresses through Personal Information, Addresses, Shipping Method, Payment and Order
+      Confirmation. Anonymous customers may enter checkout but must sign in with an existing account to complete
+      it. Their cart must survive this transition. Customers create and select a shipping address within checkout,
+      also used for billing. Continue belongs to its named step. Order summary retains the cart and reconciles amounts.
+      Reopening completed steps, address editing and separate invoice addresses are not required. China is an available
+      country; Delivery costs USD 5; Bank wire and a readable Terms and conditions link are available.
+  scenarios: []
+  children:
+  - id: REQ-5.1
+    name: Start checkout and inspect customer information
+    description:
+      text: Proceed to checkout from Shopping cart shows Personal Information and Order summary with the chosen
+        product. Anonymous checkout offers sign-in with an existing account and retains the cart when signing in.
+        For checkout_user, Personal Information shows prestashop_checkout_user@example.com; its Continue opens Addresses
+        if not already active. Addresses offers Add new address without requiring a separate address book.
+      image:
+      - id: IMG-CART
+        reference: reference/cart.png
+        page: cart
+      - id: IMG-CHECKOUT
+        reference: reference/checkout.png
+        page: checkout
+    scenarios:
+    - id: SCN-REQ-5.1-01
+      name: Start anonymous checkout
+      steps:
+      - id: STEP-REQ-5.1-01-01
+        Given: An anonymous visitor has added one Hummingbird checkout-step t-shirt and opened Shopping cart through
+          UI.
+        When: Proceed to checkout, open Sign in, enter an existing verified customer email and password, and submit
+          Sign in.
+        Then: Personal Information initially offers sign-in and Order summary retains the selected product. After
+          authentication the customer can continue to Addresses with the same product and quantity.
+        references:
+        - \ref[requirement](REQ-4.3)
+        - \ref[image](IMG-CART)
+        - \ref[image](IMG-CHECKOUT)
+    - id: SCN-REQ-5.1-02
+      name: Inspect signed-in customer
+      steps:
+      - id: STEP-REQ-5.1-02-01
+        Given: checkout_user has signed in through Email and Password and added one Hummingbird checkout-step t-shirt;
+          no address has been created.
+        When: Proceed from Shopping cart into checkout; inspect Personal Information and click its Continue if Addresses
+          is not already active.
+        Then: Personal Information identifies prestashop_checkout_user@example.com. Addresses offers Add new address
+          and Order summary retains the selected product.
+        references:
+        - \ref[requirement](REQ-4.3)
+        - \ref[image](IMG-CART)
+        - \ref[image](IMG-CHECKOUT)
+    children: []
+  - id: REQ-5.3
+    name: Create checkout shipping address
+    description:
+      text: In checkout Addresses, Add new address opens Alias, First name, Last name, Address, Postal code, City,
+        Country and Phone. Save stores the actual entered fields and shows a selectable radio named by the entered
+        alias plus the saved street in Addresses. The order product is retained. Address values and aliases may
+        vary per run; they are not fixed to Office or any sample street.
+      image:
+      - id: IMG-CHECKOUT-ADDRESS
+        reference: reference/checkout_address.png
+        page: checkout
+    scenarios:
+    - id: SCN-REQ-5.3-01
+      name: Save new checkout address
+      steps:
+      - id: STEP-REQ-5.3-01-01
+        Given: Signed-in checkout_new_address_user has no saved address and is at checkout Addresses with Hummingbird
+          checkout-step t-shirt.
+        When: Select Add new address and fill all address fields with a new runtime alias, the customer name, a
+          street, postal code 200000, Shanghai, China and a valid phone, then select Save.
+        Then: Addresses shows that exact alias as a selectable address and its entered street; Order summary retains
+          the product.
+        references:
+        - \ref[requirement](REQ-5.1)
+        - \ref[requirement](REQ-6.1)
+        - \ref[image](IMG-CHECKOUT-ADDRESS)
+    children: []
+  - id: REQ-5.4
+    name: Select shipping address and choose carrier
+    description:
+      text: Select the shipping address created during checkout and Continue to Shipping Method. Delivery displays
+        Shipping cost 5 and visibly reflects its selected radio state. Order summary retains the checkout-step t-shirt
+        price 26 plus shipping 5, Total 31. The same shipping address is used for billing; no separate invoice address
+        control is required.
+      image:
+      - id: IMG-CHECKOUT-SHIPPING
+        reference: reference/checkout_shipping.png
+        page: checkout
+    scenarios:
+    - id: SCN-REQ-5.4-02
+      name: Choose Delivery
+      steps:
+      - id: STEP-REQ-5.4-02-01
+        Given: A signed-in customer has created a runtime shipping address in checkout Addresses and has one checkout-step
+          t-shirt priced 26.
+        When: Select the created address, Continue from Addresses and select Delivery in Shipping Method.
+        Then: Delivery is checked with cost 5; Order summary retains the product and shows total 31.
+        references:
+        - \ref[image](IMG-CHECKOUT-SHIPPING)
+    children: []
+  - id: REQ-5.5
+    name: Choose payment and read terms
+    description:
+      text: Continuing after Delivery selection opens "Payment", where users select "Bank wire" and agree through
+        "Terms and conditions". The separate "Terms and conditions" opens "Terms and conditions" with agreement
+        content. "Place order" completes the order only after agreement.
+      image:
+      - id: IMG-CHECKOUT-PAYMENT
+        reference: reference/checkout_payment.png
+        page: checkout
+    scenarios:
+    - id: SCN-REQ-5.5-01
+      name: Choose bank wire and read terms
+      steps:
+      - id: STEP-REQ-5.5-01-01
+        Given: A signed-in checkout customer has created a shipping address during checkout, added Hummingbird checkout-step
+          t-shirt, selected that address and Delivery, and reached Payment.
+        When: Select Bank wire (radio), check Terms and conditions (checkbox), then activate the separate Terms
+          and conditions link.
+        Then: Bank wire and agreement are selected; the Terms and conditions region displays agreement content.
+        references:
+        - \ref[requirement](REQ-5.4)
+        - \ref[image](IMG-CHECKOUT-PAYMENT)
+    - id: SCN-REQ-5.5-02
+      name: Require terms before completion
+      steps:
+      - id: STEP-REQ-5.5-02-01
+        Given: The signed-in customer has reached Payment with the checkout-created shipping address and Delivery
+          completed and Hummingbird checkout-step t-shirt retained.
+        When: Select Bank wire, leave Terms and conditions unchecked, and attempt Place order if the action is enabled.
+        Then: Order confirmation is not displayed; the product remains in Order summary and agreement is still required,
+          whether Place order is disabled or the attempt is rejected.
+        references:
+        - \ref[requirement](REQ-5.4)
+        - \ref[image](IMG-CHECKOUT-PAYMENT)
+    children: []
+  - id: REQ-5.6
+    name: Place order and inspect completion
+    description:
+      text: A signed-in customer selects the checkout-created shipping address, Delivery, Bank wire and Terms and
+        conditions, then Place order. Completion shows the actual purchased product, a nonempty assigned Order reference,
+        and Order details containing selected variant, quantity, amounts, street, delivery and payment. Refresh
+        retains the same order reference and details without placing a second order. Continue shopping returns home
+        with Popular Products, Search, Cart and the signed-in customer identity. An order-complete t-shirt costs
+        28 plus Delivery 5, Total 33. Historical order lists and invoices are not required.
+      image:
+      - id: IMG-CHECKOUT
+        reference: reference/checkout.png
+        page: checkout
+      - id: IMG-CHECKOUT-SUMMARY
+        reference: reference/checkout_summary.png
+        page: order_confirmation
+    scenarios:
+    - id: SCN-REQ-5.6-01
+      name: Place order for selected product
+      steps:
+      - id: STEP-REQ-5.6-01-01
+        Given: Signed-in checkout_6_6_user has added one Hummingbird order-confirmation t-shirt through UI. The
+          shipping address is created within checkout, not in an address book.
+        When: Proceed to checkout, create and select a shipping address and continue, select Delivery and continue,
+          select Bank wire, check Terms and conditions, then click Place order.
+        Then: Order confirmation opens and identifies Hummingbird order-confirmation t-shirt.
+        references:
+        - \ref[requirement](REQ-5.5)
+        - \ref[image](IMG-CHECKOUT)
+        - \ref[image](IMG-CHECKOUT-SUMMARY)
+    - id: SCN-REQ-5.6-02
+      name: Inspect completed order and continue shopping
+      steps:
+      - id: STEP-REQ-5.6-02-01
+        Given: Signed-in checkout_6_7_user has added one Hummingbird order-complete t-shirt through UI. The shipping
+          address is created within checkout, not in an address book.
+        When: Create and select a shipping address during checkout, choose Delivery and Bank wire, check Terms and
+          conditions and Place order. Inspect confirmation, refresh, then Continue shopping.
+        Then: Confirmation has a nonempty assigned reference. Order details shows the product, M/White, Quantity
+          1, Total 33, the entered street, Delivery and Bank wire. Refresh retains the exact same reference and
+          details. Continue shopping returns to Popular Products with Search, Cart and signed-in customer identity.
+        references:
+        - \ref[requirement](REQ-5.5)
+        - \ref[image](IMG-CHECKOUT)
+        - \ref[image](IMG-CHECKOUT-SUMMARY)
+    children: []
+- id: REQ-6
+  name: Customer access
+  description:
+    text: Visitors sign in using the supplied verified accounts. Password masking, SHOW and Remember me are available.
+      Successful login displays Store User in Global navigation and retains the session after reload. Registration,
+      recovery and account management are outside scope. Remember-me lifetime is unspecified.
+  scenarios: []
+  children:
+  - id: REQ-6.1
+    name: Sign in with password visibility and remember option
+    description:
+      text: Sign in opens Email, masked Password, SHOW, Remember me and a Sign in submit action. SHOW reveals the
+        same entered password. Valid verified customer credentials authenticate and display a Store User account
+        identity control in Global navigation, replacing the anonymous Sign in entry. Reload retains authentication;
+        no account dashboard, registration or password recovery action is required.
+      image:
+      - id: IMG-HOMEPAGE
+        reference: reference/homepage.png
+        page: home
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+    scenarios:
+    - id: SCN-REQ-6.1-01
+      name: Open sign-in entry
+      steps:
+      - id: STEP-REQ-6.1-01-01
+        Given: An anonymous visitor is on the homepage.
+        When: Activate Sign in in Global navigation.
+        Then: Email, masked Password and the Sign in submit action are visible.
+        references:
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    - id: SCN-REQ-6.1-02
+      name: Reveal password and sign in
+      steps:
+      - id: STEP-REQ-6.1-02-01
+        Given: The anonymous visitor has opened Sign in and verified Store User credentials are prestashop_user@example.com
+          / ShopPass123!.
+        When: Enter those credentials, click SHOW, check Remember me, then click the Sign in submit button.
+        Then: Email and password values are retained, SHOW reveals Password, Remember me is checked, and successful
+          sign-in displays Store User in Global navigation. Reload retains the signed-in identity.
+        references:
+        - \ref[image](IMG-HOMEPAGE)
+        - \ref[image](IMG-LOGIN)
+    children: []

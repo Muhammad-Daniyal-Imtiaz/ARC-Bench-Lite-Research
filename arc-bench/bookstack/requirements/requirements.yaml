@@ -1,0 +1,552 @@
+id: ROOT
+name: BookStack knowledge base
+description:
+  text: A simplified knowledge base for creating shelves and books, organizing pages in books or chapters, publishing
+    and editing pages, and saving owned drafts. Content created through the UI persists across navigation and reload and is visible in its details.
+    The pre-provided Admin account uses admin@example.com and password password; registration is outside scope.
+    Anonymous visitors may browse and create retained library content. Login is required for owned drafts and the
+    personal dashboard. No initial library content is required. Shelves may start empty. References guide retained
+    layout; excluded controls in shared images are illustrative.
+scenarios: []
+children:
+- id: REQ-1
+  name: Application entry and navigation
+  description:
+    text: Public navigation exposes Login, Shelves and Books throughout the retained library flows. Opening / returns
+      home. Saved library metadata and content persist across navigation and reload. Global content search is outside
+      scope.
+  scenarios: []
+  children:
+  - id: REQ-1.1
+    name: Open the application
+    description:
+      text: Opening the application homepage at / while logged out displays "Login", "Shelves", and "Books" as its
+        public entry points.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.1-01
+      name: Show logged-out navigation
+      steps:
+      - id: STEP-REQ-1.1-01-01
+        Given: A visitor is not signed in.
+        When: Open / and inspect the homepage entry links.
+        Then: The homepage displays visible Login, Shelves and Books links with those labels.
+        references:
+        - \ref[image](IMG-INDEX)
+    children: []
+  - id: REQ-1.2
+    name: Return home
+    description:
+      text: Opening / from the shelves list returns to the homepage, which exposes "Login", "Shelves", and "Books".
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-1.2-01
+      name: Return from shelves
+      steps:
+      - id: STEP-REQ-1.2-01-01
+        Given: The anonymous homepage is open.
+        When: Click Shelves, verify Shelf list opens, then open / to return to the homepage.
+        Then: The homepage returns with its Books link visible.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-INDEX)
+    children: []
+- id: REQ-2
+  name: Account access
+  description:
+    text: An existing verified account can log in; account verification is outside scope. Content browsing and the
+      content operations described below remain available while logged out; drafts and personal lists require login.
+  scenarios: []
+  children:
+  - id: REQ-2.1
+    name: Open login
+    description:
+      text: Clicking "Login" in navigation opens a login form containing "Email", "Password", an initially unchecked
+        "Remember Me", and a "Sign in" action to submit the credentials.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+    scenarios:
+    - id: SCN-REQ-2.1-01
+      name: Show login form
+      steps:
+      - id: STEP-REQ-2.1-01-01
+        Given: A fresh browser is on the anonymous application entry with Login available on the page.
+        When: Click the Login navigation link and inspect the displayed form.
+        Then: The login form contains visible Email and Password fields and a Sign in submit action; Remember Me
+          is present and unchecked.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-LOGIN)
+    children: []
+  - id: REQ-2.2
+    name: Authenticate verified account
+    description:
+      text: Enter the verified Admin email and password and submit Sign in to return home with Admin and personal
+        dashboard regions visible. Remember Me is initially unchecked and optional. The authenticated session survives
+        reload; remembered-session lifetime and sign-out are outside the acceptance scope.
+      image:
+      - id: IMG-INDEX-AFTER-LOGIN
+        reference: reference/index_after_login.png
+        page: home
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+    scenarios:
+    - id: SCN-REQ-2.2-01
+      name: Log in with remember me
+      steps:
+      - id: STEP-REQ-2.2-01-01
+        Given: The application provides the Admin account with email "admin@example.com" and password "password";
+          the visitor is not signed in.
+        When: Click Login on the page, fill Email and Password with those credentials, check Remember Me, and click
+          Sign in to submit the form. Reload the page.
+        Then: The homepage visibly displays Admin and My Recent Drafts, confirming authentication and access to
+          the personal dashboard. Admin and the dashboard remain visible after reload.
+        references:
+        - \ref[requirement](REQ-2.1)
+        - \ref[image](IMG-INDEX-AFTER-LOGIN)
+        - \ref[image](IMG-LOGIN)
+    children: []
+- id: REQ-3
+  name: Authenticated dashboard
+  description:
+    text: 'The signed-in homepage displays My Recent Drafts, My Recently Viewed, My Most Viewed Favourites and Recently
+      Updated Pages. Owned saved drafts populate My Recent Drafts; opening content updates viewing lists and publishing
+      or editing pages updates Recently Updated Pages. Favourites may remain empty: managing favourites, recent
+      activity controls, Toggle Details and Dark Mode are outside scope.'
+  scenarios: []
+  children:
+  - id: REQ-3.1
+    name: View authenticated dashboard
+    description:
+      text: 'The signed-in homepage displays My Recent Drafts, My Recently Viewed, My Most Viewed Favourites and
+        Recently Updated Pages. Owned saved drafts populate My Recent Drafts; opening content updates viewing lists
+        and publishing or editing pages updates Recently Updated Pages. Favourites may remain empty: managing favourites,
+        recent activity controls, Toggle Details and Dark Mode are outside scope.'
+      image:
+      - id: IMG-LOGIN
+        reference: reference/login.png
+        page: login
+      - id: IMG-INDEX-AFTER-LOGIN
+        reference: reference/index_after_login.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-3.1-01
+      name: Show personal dashboard regions
+      steps:
+      - id: STEP-REQ-3.1-01-01
+        Given: The verified account exists and a fresh anonymous browser is at the application entry.
+        When: Open Login, fill Email with admin@example.com and Password with password, check Remember Me, and choose
+          Sign in to submit the form. Create a uniquely named book, publish and read a page in it, then return home
+          and reload.
+        Then: The authenticated homepage displays My Recent Drafts, My Recently Viewed, My Most Viewed Favourites
+          and Recently Updated Pages in clearly identified sections. My Recently Viewed contains that book and Recently
+          Updated Pages contains that published page after reload.
+        references:
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-LOGIN)
+        - \ref[image](IMG-INDEX-AFTER-LOGIN)
+    children: []
+- id: REQ-4
+  name: Organize shelves
+  description:
+    text: Users browse shelves, open selected shelf details, and create or abandon a new shelf with Name, Description
+      and Tags. A new shelf may have no books. Creating a book from a shelf attaches that book to the shelf. Shelf
+      metadata editing, book reassignment and shelf deletion are outside scope.
+      Tags can be plain comma-separated names or editable name rows; no tag values are required.
+  scenarios: []
+  children:
+  - id: REQ-4.1
+    name: Browse shelves
+    description:
+      text: Activating "Shelves" on the page displays the shelf list. Each shelf appears exactly once, can be identified
+        by its shelf name, and can be opened using the keyboard. The list reflects the current shelves in the knowledge
+        base.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-4.1-01
+      name: Show a uniquely identified item
+      steps:
+      - id: STEP-REQ-4.1-01-01
+        Given: An anonymous visitor has created "Shelf 4.1" through New Shelf, with description "Guides for maintaining
+          shared documentation." and tags "knowledge-base, docs".
+        When: Click Shelves on the page, inspect Shelf list for the full name, and open that entry using the keyboard.
+        Then: The created shelf's opening entry appears exactly once and is visible and keyboard-accessible within
+          Shelf list, and keyboard activation opens that shelf's heading and saved description.
+        references:
+        - \ref[requirement](REQ-4.3)
+        - \ref[image](IMG-INDEX)
+    children: []
+  - id: REQ-4.2
+    name: Open shelf details
+    description:
+      text: Choosing a shelf by name in the shelf list opens that shelf's details with a heading bearing its name
+        and information belonging to the selected shelf. Its included books and related actions are available from
+        these details.
+      image:
+      - id: IMG-SHELVES
+        reference: reference/shelves.png
+        page: shelf
+      - id: IMG-SHELF
+        reference: reference/shelf.png
+        page: shelf
+    scenarios:
+    - id: SCN-REQ-4.2-01
+      name: Open from global list
+      steps:
+      - id: STEP-REQ-4.2-01-01
+        Given: An anonymous visitor has created "Shelf 4.2.1" through New Shelf, with description "Guides for maintaining
+          shared documentation." and tags "knowledge-base, docs".
+        When: Click Shelves, then activate that exact shelf's entry within Shelf list.
+        Then: The selected shelf's detail heading matches its full name and its saved description is visible; a
+          different shelf is not opened.
+        references:
+        - \ref[requirement](REQ-4.1)
+        - \ref[image](IMG-SHELVES)
+        - \ref[image](IMG-SHELF)
+    children: []
+  - id: REQ-4.3
+    name: Create or abandon shelf
+    description:
+      text: While logged out, users open Shelves and click "New Shelf" on Shelf list to enter "Name", "Description",
+        and "Tags". "Save Shelf" creates exactly one shelf with that metadata and returns to Shelf list; the metadata
+        persists across navigation and reload and is visible in its details. "Cancel" instead returns to Shelves without creating the entered
+        object.
+      image:
+      - id: IMG-SHELF
+        reference: reference/shelf.png
+        page: shelf
+      - id: IMG-CREATE-SHELF
+        reference: reference/create_shelf.png
+        page: shelf_form
+    scenarios:
+    - id: SCN-REQ-4.3-01
+      name: Save a new shelf
+      steps:
+      - id: STEP-REQ-4.3-01-01
+        Given: The visitor is logged out and no shelf has the Shelf Created 4.3.1 name.
+        When: Open Shelves, click New Shelf, enter "Shelf Created 4.3.1" in Name and "Guides for maintaining shared
+          documentation." in Description. When using tag rows, add another blank row while the existing row is still
+          empty, then enter "created" and "shelf" as the tag names. Click Save Shelf. Open the saved shelf, reload
+          and inspect its details.
+        Then: Saving returns to Shelf list with exactly one visible entry for the new shelf. The saved name, description
+          and tags remain visible in the details after reload, demonstrating persistence of the entered metadata.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-SHELF)
+        - \ref[image](IMG-CREATE-SHELF)
+    - id: SCN-REQ-4.3-02
+      name: Cancel new shelf
+      steps:
+      - id: STEP-REQ-4.3-02-01
+        Given: The anonymous visitor has opened Shelves and Shelf list; the Shelf Cancelled 4.3.2 does not exist.
+        When: Click New Shelf and enter "Shelf Cancelled 4.3.2" in Name and "Working notes for the documentation
+          team." in Description. When using tag rows, add another blank row while the existing row is still empty,
+          then enter "cancelled" and "shelf" as the tag names. Click Cancel.
+        Then: Shelves list returns, with no entry for the unsaved name; none of the entered metadata creates a shelf.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-SHELF)
+        - \ref[image](IMG-CREATE-SHELF)
+    children: []
+- id: REQ-5
+  name: Manage books
+  description:
+    text: Users browse books globally or through a containing shelf, open the selected book, and create or abandon
+      a book with Name, Description and Tags. Books contain chapters and pages. A book created through a shelf remains
+      in that shelf after reload. Metadata editing, book deletion, cover-image
+      management and default page templates are outside scope.
+  scenarios: []
+  children:
+  - id: REQ-5.1
+    name: Browse books
+    description:
+      text: Clicking "Books" on the page displays the book list. Each book appears exactly once, can be identified
+        by its book name, and can be opened using the keyboard. The list reflects the current books in the knowledge
+        base.
+      image:
+      - id: IMG-INDEX
+        reference: reference/index.png
+        page: home
+      - id: IMG-BOOKS
+        reference: reference/books.png
+        page: books
+    scenarios:
+    - id: SCN-REQ-5.1-01
+      name: Show a uniquely identified item
+      steps:
+      - id: STEP-REQ-5.1-01-01
+        Given: An anonymous visitor has created "Book 5.1" through Books, the book creation form and Save Book,
+          with description "Manuals for day-to-day operations." and tags "manual, handbook".
+        When: Click Books on the page, inspect Book list, and open the exact entry using the keyboard.
+        Then: Exactly one visible keyboard-accessible opening entry identifies that full book name; activating it
+          opens that book's heading and saved description.
+        references:
+        - \ref[requirement](REQ-5.3)
+        - \ref[image](IMG-INDEX)
+        - \ref[image](IMG-BOOKS)
+    children: []
+  - id: REQ-5.2
+    name: Open book details
+    description:
+      text: Selecting a book by name in the book list opens the corresponding book's details with its name as the
+        heading and information belonging to that book. The same selection behavior is available from the Book list
+        on its containing shelf.
+      image:
+      - id: IMG-BOOKS
+        reference: reference/books.png
+        page: books
+      - id: IMG-SHELF
+        reference: reference/shelf.png
+        page: shelf
+      - id: IMG-BOOK
+        reference: reference/book.png
+        page: book
+    scenarios:
+    - id: SCN-REQ-5.2-01
+      name: Open from global list
+      steps:
+      - id: STEP-REQ-5.2-01-01
+        Given: An anonymous visitor has created "Book 5.2.1" through the book creation form and Save Book, with
+          description "Manuals for day-to-day operations." and tags "manual, handbook".
+        When: Click Books, then activate the exact book entry in Book list.
+        Then: The opened detail heading is that book's name and its saved description is visible.
+        references:
+        - \ref[requirement](REQ-5.1)
+        - \ref[image](IMG-BOOKS)
+        - \ref[image](IMG-SHELF)
+        - \ref[image](IMG-BOOK)
+    - id: SCN-REQ-5.2-02
+      name: Open from containing shelf
+      steps:
+      - id: STEP-REQ-5.2-02-01
+        Given: An anonymous visitor has created "Shelf 5.2.2" through New Shelf and "Book 5.2.2" through that shelf's
+          New Book action, with description "Manuals for day-to-day operations." The book belongs to that shelf,
+          and its details are open.
+        When: From the book's details, select the navigation entry bearing its containing shelf's name, then select
+          the created book from that shelf's Book list.
+        Then: The selected book detail heading matches its name and the shelf-created description is visible, preserving
+          the parent association.
+        references:
+        - \ref[image](IMG-BOOKS)
+        - \ref[image](IMG-SHELF)
+        - \ref[image](IMG-BOOK)
+    children: []
+  - id: REQ-5.3
+    name: Create or abandon book
+    description:
+      text: While logged out, users open Books and choose the book creation action ("Create New Book" or "New Book"),
+        then enter "Name", "Description", and "Tags". "Save Book" creates one book with that metadata and opens
+        its details with the saved name and description. "Cancel" returns to Books without creating the entered
+        book. Saved metadata survives navigation and reload and is visible in its details.
+      image:
+      - id: IMG-BOOKS
+        reference: reference/books.png
+        page: books
+      - id: IMG-CREATE-BOOK
+        reference: reference/create_book.png
+        page: book_form
+      - id: IMG-BOOK
+        reference: reference/book.png
+        page: book
+    scenarios:
+    - id: SCN-REQ-5.3-01
+      name: Save a new book
+      steps:
+      - id: STEP-REQ-5.3-01-01
+        Given: The browser is anonymous and no book has the Book Created 5.3.1 name.
+        When: Click Books and choose its book creation action. Fill Name with "Book Created 5.3.1", Description
+          with "Manuals for day-to-day operations." and Tags with "created, book", then click Save Book. Reload
+          details and inspect its details.
+        Then: Saving opens the new book's heading and description. Saved Name, Description and Tags remain visible
+          in the details after reload.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-BOOKS)
+        - \ref[image](IMG-CREATE-BOOK)
+        - \ref[image](IMG-BOOK)
+    - id: SCN-REQ-5.3-02
+      name: Cancel new book
+      steps:
+      - id: STEP-REQ-5.3-02-01
+        Given: The anonymous Books list is open and Book Cancelled 5.3.2 does not exist.
+        When: Choose the book creation action, enter "Book Cancelled 5.3.2" in Name, "A draft outline of operational
+          procedures." in Description and "cancelled, book" in Tags, then click Cancel.
+        Then: Books list returns with no entry for that name; the unsaved book is not created.
+        references:
+        - \ref[requirement](REQ-1.1)
+        - \ref[image](IMG-BOOKS)
+        - \ref[image](IMG-CREATE-BOOK)
+        - \ref[image](IMG-BOOK)
+    children: []
+- id: REQ-6
+  name: Author and read content
+  description:
+    text: Users publish, read and edit pages, create chapters within books, and associate a published page with
+      a chapter of its parent book. A page without a chapter stays directly under the book. Authenticated authors
+      may save and reopen owned drafts through the parent book or My Recent Drafts. Draft deletion is outside scope.
+  scenarios: []
+  children:
+  - id: REQ-6.1
+    name: Publish or save a draft page
+    description:
+      text: New Page on a book opens an editor with title and initially empty body. Save Page publishes the entered
+        title and body, returns to the book and adds exactly one page entry, including when logged out. Pages can
+        select a Chapter belonging to that book or remain directly under the book; cross-book chapters cannot be
+        selected. Published chapter pages are discoverable in the book and their selected chapter. Authenticated
+        users can Save Draft to create an owned draft, shown exactly once in My Recent Drafts and reopenable in
+        the parent book Page list with saved title and body. No template or draft-deletion workflow is required.
+      image:
+      - id: IMG-BOOK
+        reference: reference/book.png
+        page: book
+      - id: IMG-PAGE-DRAFT
+        reference: reference/page_draft.png
+        page: page_editor
+      - id: IMG-INDEX-AFTER-LOGIN
+        reference: reference/index_after_login.png
+        page: home
+    scenarios:
+    - id: SCN-REQ-6.1-01
+      name: Publish a page
+      steps:
+      - id: STEP-REQ-6.1-01-01
+        Given: An anonymous visitor has created Book 6.1.1 through the book creation form and Save Book and is viewing
+          it; Page Created 6.1.1 does not exist.
+        When: Click New Page, enter "Page Created 6.1.1" as the title and "Read this guide before updating shared
+          documentation." as the body, then click Save Page. Reopen the saved page to read it, then return to the
+          parent book.
+        Then: The parent book returns with exactly one visible Page list entry for the saved page, without requiring
+          login. The reopened page displays the saved title and the exact entered body.
+        references:
+        - \ref[requirement](REQ-5.3)
+        - \ref[image](IMG-BOOK)
+        - \ref[image](IMG-PAGE-DRAFT)
+        - \ref[image](IMG-INDEX-AFTER-LOGIN)
+    - id: SCN-REQ-6.1-02
+      name: Save an owned recent draft
+      steps:
+      - id: STEP-REQ-6.1-02-01
+        Given: Admin is signed in, has created "Book 6.1.2" through the book creation form and Save Book, and is
+          viewing that book.
+        When: Click New Page, enter "Page Draft 6.1.2" as the title and "Draft notes for the onboarding guide."
+          as the body, then click Save Draft. Return to the parent book, reopen the draft to check its saved title
+          and body, and open / to return home.
+        Then: The parent Page list contains exactly one draft entry; the authenticated My Recent Drafts region also
+          contains that draft exactly once. The reopened draft editor retains the entered title and body.
+        references:
+        - \ref[requirement](REQ-5.3)
+        - \ref[requirement](REQ-2.2)
+        - \ref[image](IMG-BOOK)
+        - \ref[image](IMG-PAGE-DRAFT)
+        - \ref[image](IMG-INDEX-AFTER-LOGIN)
+    children: []
+  - id: REQ-6.3
+    name: Create and enter a chapter
+    description:
+      text: 'Clicking "New Chapter" on a book opens "Name" and "Description". "Save Chapter" saves the entered chapter
+        and adds exactly one entry to the chapter list. Opening that chapter by name displays that chapter''s heading
+        and saved description.
+
+
+        A chapter belongs to its selected book, organizes pages and exposes its own Page list containing pages associated
+        with that chapter. It must not display pages belonging only to another chapter or book.'
+      image:
+      - id: IMG-BOOK
+        reference: reference/book.png
+        page: book
+      - id: IMG-CREATE-CHAPTER
+        reference: reference/create_chapter.png
+        page: create_chapter
+      - id: IMG-CHAPTER
+        reference: reference/chapter.png
+        page: chapter
+    scenarios:
+    - id: SCN-REQ-6.3-01
+      name: Save and open a chapter
+      steps:
+      - id: STEP-REQ-6.3-01-01
+        Given: An anonymous visitor has created Book 6.2.1 through the book creation form and Save Book and is viewing
+          it; Chapter Created 6.2.1 does not exist.
+        When: Click New Chapter, enter "Chapter Created 6.2.1" in Name and "Getting started with the documentation
+          workflow." in Description, then click Save Chapter. Click that chapter's entry in Chapter list. Create
+          a uniquely titled page with body text in the same book, select this Chapter in its editor and Save Page.
+          Reopen the chapter and reload.
+        Then: Saving adds exactly one Chapter list entry. Selecting it opens the same chapter's heading and saved
+          description. Its Page list contains the saved page exactly once, opening it shows the saved body, and
+          the association survives reload.
+        references:
+        - \ref[requirement](REQ-5.3)
+        - \ref[image](IMG-BOOK)
+        - \ref[image](IMG-CREATE-CHAPTER)
+        - \ref[image](IMG-CHAPTER)
+    children: []
+  - id: REQ-6.4
+    name: Read a page or reopen its editor
+    description:
+      text: Opening a page by title from its parent book or chapter displays its saved title and body. Edit opens
+        the same page editor prefilled with those values. Save Page commits replacement body content to the same
+        page; rereading it after reload shows the saved replacement with no duplicate page.
+      image:
+      - id: IMG-BOOK
+        reference: reference/book.png
+        page: book
+      - id: IMG-CHAPTER
+        reference: reference/chapter.png
+        page: chapter
+      - id: IMG-PAGE
+        reference: reference/page.png
+        page: page
+      - id: IMG-PAGE-DRAFT
+        reference: reference/page_draft.png
+        page: page_editor
+    scenarios:
+    - id: SCN-REQ-6.4-01
+      name: Read selected page
+      steps:
+      - id: STEP-REQ-6.4-01-01
+        Given: An anonymous visitor has created "Book 6.3.1" through the book creation form and Save Book, then
+          published "Page 6.3.1" through that book's New Page and Save Page actions, with body "Read this guide
+          before updating shared documentation." The parent Page list is open.
+        When: Activate the exact page entry in Page list.
+        Then: The page heading matches the title and its saved body is visible.
+        references:
+        - \ref[requirement](REQ-6.1)
+        - \ref[image](IMG-BOOK)
+        - \ref[image](IMG-CHAPTER)
+        - \ref[image](IMG-PAGE)
+        - \ref[image](IMG-PAGE-DRAFT)
+    - id: SCN-REQ-6.4-02
+      name: Reopen page editor
+      steps:
+      - id: STEP-REQ-6.4-02-01
+        Given: An anonymous visitor has created "Book 6.3.2" through the book creation form and Save Book, then
+          published "Page 6.3.2" through that book's New Page and Save Page actions, with body "Use the review checklist
+          before publishing changes."
+        When: Open that page from Page list and click Edit. Replace the body with distinct updated content, Save
+          Page, reopen the same page through its parent book and reload.
+        Then: The editor's title and body fields contain the saved title and body, and Save Page is visible. The
+          same page displays the updated body after reload, and the parent book still contains only one entry for
+          that page.
+        references:
+        - \ref[requirement](REQ-6.1)
+        - \ref[image](IMG-BOOK)
+        - \ref[image](IMG-CHAPTER)
+        - \ref[image](IMG-PAGE)
+        - \ref[image](IMG-PAGE-DRAFT)
+    children: []
